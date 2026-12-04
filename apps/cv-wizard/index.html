@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generatore CV Guidato - Città dei Mestieri della Svizzera italiana</title>
+  <!-- Libreria ufficiale docx.js per generazione nativa di file .docx -->
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <style>
+    :root {
+      --cdm-red: #E83828;
+      --cdm-red-dark: #C4281A;
+      --cdm-red-light: #FDF0EE;
+      --bg: #F4F6F8;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #D1D5DB;
+      --success: #15803D;
+      --cv-accent: #1E3A5F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    /* HEADER ISTITUZIONALE */
+    header.app-header {
+      background: #FFFFFF;
+      border-bottom: 4px solid var(--cdm-red);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-logo {
+      height: 68px;
+      width: auto;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .brand-titles h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .brand-titles p {
+      margin: 2px 0 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-reset {
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border: 2px solid #F87171;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-reset:hover {
+      background-color: #FCA5A5;
+    }
+    .btn-demo {
+      background-color: #E0F2FE;
+      color: #075985;
+      border: 1px solid #7DD3FC;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-demo:hover {
+      background-color: #BAE6FD;
+    }
+
+    /* BARRA DEI PASSI (WIZARD) */
+    .stepper {
+      display: flex;
+      justify-content: center;
+      background: #FFFFFF;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      background: #F3F4F6;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .step-pill .num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #D1D5DB;
+      color: #374151;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .step-pill.active {
+      background: var(--cdm-red-light);
+      color: var(--cdm-red-dark);
+      border-color: var(--cdm-red);
+    }
+    .step-pill.active .num {
+      background: var(--cdm-red);
+      color: #FFFFFF;
+    }
+
+    /* LAYOUT PRINCIPALE A 2 COLONNE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1560px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* PANNELLO SINISTRO: FORM GUIDATO */
+    .wizard-panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .step-content {
+      display: none;
+    }
+    .step-content.active {
+      display: block;
+    }
+    .step-title {
+      margin-top: 0;
+      font-size: 1.45rem;
+      color: var(--cdm-red-dark);
+      border-bottom: 2px solid var(--cdm-red-light);
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    .step-helper {
+      background: #FFFBEB;
+      border-left: 4px solid #F59E0B;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: #92400E;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 14px;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    label span.opt {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      background: #FAFAFA;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cdm-red);
+      background: #FFFFFF;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* CARD DINAMICHE (ESPERIENZE, FORMAZIONE, LINGUE) */
+    .item-card {
+      background: #F9FAFB;
+      border: 2px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .item-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+    .item-card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--cv-accent);
+    }
+    .btn-remove {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-add {
+      width: 100%;
+      padding: 14px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 2px dashed #60A5FA;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.15s;
+    }
+    .btn-add:hover {
+      background: #DBEAFE;
+    }
+
+    /* BOTTONI SUGGERIMENTO COMPETENZE & TEMPO LIBERO */
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 16px 0;
+    }
+    .chip-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 2px solid #D1D5DB;
+      background: #FFFFFF;
+      color: #1F2937;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover {
+      border-color: var(--cdm-red);
+    }
+    .chip-btn.selected {
+      background: var(--cdm-red);
+      color: #FFFFFF;
+      border-color: var(--cdm-red);
+    }
+
+    /* NAVIGAZIONE INFERIORE WIZARD */
+    .wizard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 2px solid #F3F4F6;
+    }
+    .btn-nav {
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-prev {
+      background: #E5E7EB;
+      color: #374151;
+    }
+    .btn-next {
+      background: var(--cdm-red);
+      color: #FFFFFF;
+    }
+    .btn-next:hover {
+      background: var(--cdm-red-dark);
+    }
+
+    /* PULSANTI FINALI DI STAMPA E WORD */
+    .export-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .btn-export {
+      padding: 18px 20px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .btn-export span.sub {
+      font-size: 0.85rem;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+    .btn-print {
+      background: #15803D;
+      color: #FFFFFF;
+    }
+    .btn-print:hover {
+      background: #166534;
+    }
+    .btn-docx {
+      background: #1D4ED8;
+      color: #FFFFFF;
+    }
+    .btn-docx:hover {
+      background: #1E40AF;
+    }
+
+    /* PANNELLO DESTRO: ANTEPRIMA FOGLIO A4 IN TEMPO REALE */
+    .preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .preview-toolbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .preview-toolbar span {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .cv-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      padding: 18mm 18mm;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      border: 1px solid #D1D5DB;
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+      color: #111827;
+      line-height: 1.4;
+    }
+    /* STILI INTERNI DEL CV (ISPIRATI AL MODELLO WORD ALLEGATO) */
+    .cv-header-name {
+      font-size: 26pt;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .cv-header-role {
+      font-size: 13pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cv-accent);
+      letter-spacing: 0.8px;
+      margin: 4px 0 10px 0;
+    }
+    .cv-contact-bar {
+      border-top: 2px solid var(--cv-accent);
+      border-bottom: 1px solid #D1D5DB;
+      padding: 8px 0;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 12px;
+    }
+    .cv-section {
+      margin-bottom: 16px;
+    }
+    .cv-section-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cv-accent);
+      border-bottom: 1.5px solid #E5E7EB;
+      padding-bottom: 3px;
+      margin: 0 0 10px 0;
+      letter-spacing: 0.5px;
+    }
+    .cv-entry {
+      margin-bottom: 11px;
+    }
+    .cv-entry-dates {
+      font-size: 9.5pt;
+      color: #4B5563;
+      font-weight: 600;
+    }
+    .cv-entry-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #111827;
+    }
+    .cv-entry-desc {
+      font-size: 10pt;
+      color: #1F2937;
+      margin-top: 3px;
+      white-space: pre-line;
+    }
+    .cv-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 14px;
+      font-size: 10pt;
+    }
+    .cv-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 16px;
+      font-size: 10pt;
+    }
+
+    /* FOOTER CREDITI */
+    footer.app-footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: auto;
+    }
+    footer.app-footer strong {
+      color: var(--text);
+    }
+
+    /* REGOLE DI STAMPA DIRETTA (NASCONDE TUTTA LA WEBAPP E STAMPA SOLO IL FOGLIO CV A4) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      header.app-header,
+      .stepper,
+      .wizard-panel,
+      .preview-toolbar,
+      footer.app-footer {
+        display: none !important;
+      }
+      .workspace {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .preview-wrapper {
+        display: block !important;
+      }
+      .cv-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER ISTITUZIONALE CON LOGO CDMSI INTEGRATO -->
+  <header class="app-header">
+    <div class="brand-box">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGoAAADcCAYAAACYsjT/AAAawElEQVR42u2dd7xUxdnHvzNn+97dW4ALiLSIBVQUECxoYi/xNYigEktsoGAv0aivRjRoNGo0H2vUVxNjjYqgsXcFC4IKiII0pcPtd/tp8/4xu3svV4rmYxTj/D4fBPecnXP2fM888zzPnHmOWLn7IIXRFi9pLoEBZWRAGVBGBpSRAWVAGRlQRgaUAWVkQBkZUAaUkQFlZEAZUEYGlJEBZUAZGVAGlJEBZWRAGVBGBpSRAWVAGRlQRgaUAWVkQBkZUAaUkQFlZEAZUEYGlAFlZEAZGVAGlJEBZWRAGVBGBpSRAWVAGRlQRgaUAWVkQBkZUAaUkQFlQBkZUEYGlAFlZEAZGVAGlJEBZWRAGVBGBpSRAWVAGRlQRgbUpq6MBCEMqC1WQoBSqFQKZdvfHSwpwbL0HwPqO4DkumBZRPbdj0CPrVH5vL7Ipe2butilbR3hCoFKteI3NeI3N4P69m/UDRg6HS6o61B91R+I/c+v8Naupe60E/FWr0aEw6hCAZXLgZTIior1v+v7+KlWUCDjcQgENBClIBCg8pLLkclK/HSK1F23oxwbhDSg/i35PiISJTJ8H91BunYl2HcbvGXLUFIS3KYfocFDUJkMuddf1b1PSnBdZGUlsREjQUry77yFv24dBIMgJSqdxp47h5o//RkAb906UnffgezcGTzPgNqkk+D7+u/imITv64uaydBy2y0kxp6BPecTCjNnIJJJ/JZmQrsOourSK1DpFPl3p6GyWd0LlULW1FD1v1cB0LByBfliL8TzEPE42alPg5TUXH8TlRf8lsIH7+EuWgihkD62AdUekoXKplGOgwiFAYUq2IhwGBGNgeciYjEyDz9I5p+PovJ5rJpOKM/Db25GVteA5+E1N+M3NqIKBWRlJX59HXKXQbqHCYHX2Ijf2IgVDuvjKoWsrCTz+CN4a1Zjdd8KP5XCT6V0r/omVvkn8654KfFbWwnvNpTYESMI9OoNSuEsXkR2ymTsz+ZhVVbiZzJEDjiI4HbbQyFP+uF/EOjVm9iIkcR+NRKZSOCnU2QeewRv7Rpyb75BfOQoYocfodsUgsyUp/CWLSP74nP49fUox8bq3oOKMccR6NkLBajWFvLTp5F7+UVEJGJAlSCpVIqKU8ZSecFFXxvEVT5P42UXk3/9VZTnUXPjrcQO+yW4Lqv2HEJsxEiqrpj4tWa9hnrqJ4yj6z+fLvec9h5f3cknUPjgXYIDdqLznfdgde32tTZa77qd1jtvQyYSmzSB8icBKZ0isv8BVF54MQiJymbJvfISuddeRuWyiEiETrfcRmC77aBQQOWz2sQ1NUIggLd2Lfbc2fiNDZpHoYD9+TwKM95H5fMUPp6Fu3JF+ZDu0iXYc2ejMmk9Ll17A1bXbvjNzbTcdAONl16E/cnH4Pskxo0n2LcvqlDYZMwW+KmYvYqTTgWl8DMZGs8/m/z0t8HziI04iupJ1+MsmI9MVqJ8H2RbPCRicQoz3if7yot0uvEWYkccid/USP24UyCXg2iUdWNGU3H0sVRPuh6A5kkTyb//HjKZRFZWkXvlJby6dWSnTib1t/u1g9naSuc770VISaDftjhLlmgTuBEv8L8blBDgOMgutQT69AUhyL/zFvm330R26waOS/6tN6g74RicpUtASEQ08nUTJAQiGFzvjheWhSoGvqLohrcPfIUVKHuULTffQKBPX8J77EnNn/5MoE9fQgN3KXuaQm4+W/Ff36OU7yPDYUQwVI5hCAWLMHQwan/yCSKRQMTCqGxmIw2pjecCN7gNhLTwUy3Ef30CVZddgUxWtoVszc0mhbReZ7AsVGurHi+UIjRgR21ebBtsG+U4VJwyVnt535i+0hkK193w5nwe5Toou4DsUkvVZVcik5UUZs6g7uTjWb3P7jT+7qL1e+FPGpRSEAziNdRTmDkDhCA8eAjJ83+LiEYRsRjJ0ydQdfmV1D72FJG990FlMhu+gApAB8oimSS080BEMokQorSxnDIKDdwFq0stSikCW/dEJpPg++TffJ3ss1NxVywnvNtQk+vbUFqo9a47iAzfB1ldQ/KMM4mPPhaUwioGnO7SJRRmfKADX7VhN9n5Yj78z68QkSid7roP54v51I87BREM4i5dUjaFlRdcTGLcBOrHnoS7eBF+NoOMxan4zSnIqioCPXsTPeQw8Hyw5DdK0v73u+dKIcJhvBXLqR8/FvuzeXq879SpDMmeM5v6cyegWlshYOmeUxprAHwPmUiQmfwE+WlvIywLEQhg1XQC10VE49hz55C6926U54EQyEQCEQrhrV1Dyx8noQp5rNquJMaOJ3rIYWSnPo3f2qLNczS6WVhbVsBbmj7YXKKyfb7um04ZSB0/iXCY8LDdCfxsG92TlizW8ZDj6gtm21jdt0JWVaFcF/fLpfp8islXpRShXXbFqq7GW7MGZ+FCnSn3PVQmQ7B/f6yte6GyGey5c8D1UNkMwe22JzR4N7AsnM8+xZ4zm2D/AfomWrMGv76uLeO+pYPy0ylA340bBSCEHqwLBWQspjPU3wIWvo/KZPSdX3Q2RDxe3oYQesLQ03k7EY6s7+4Xj49tF7PjApXL6zEvEtGJWsfRbnc0qr8jpT7nfL7szot4HJXJ4KdaEdGYHsc28Tu2HFC+T2zU0aAU2aeeACvQNkh3gBQashvRAw8m/dDf8das0XHMt5mM6+habyBuKm9vv610kzgOsrISVSgQ3G57YiNGknnycdwlixGR6IbbFRJku8yD6yIiERKnT8D+/DNy/3pmkybwhx2jSjOm0kIByXETSJ42DuW6epgoTV+3m8ZWuRzxI0dRMeZ4wrsN03dwh2Cz/Kf0PdGhHd/X5qw4nqx3nPZxUfttxeA5NGgwFcefqCcS0ymiBx1CxbHHEfn5vuVpj/XOpdym39a2lCjHIdCzFxXH/4bEaafrjMgmUkg/XI8SEhwbvzSnY9t0e+l1hPJZO/pIRCymTVTpuQWlyiZR1nQiOGAA9owZxZnSth/op1LF/f1y8lWEQqh8DqSFAES72Vk/lWpzOgIWIq63qVxOt108V1lVhfvlUjrdegfx0cewcsjO4DhYXbsRGjiQwqxZqFy2wzmospnD8/BTKUTAQnkaiozHCQ/bA3f1KtylSxCh0EZ71A/jnhdtttW5C8lzLyC4Q3/tGodC2vZbEpVJExo0hIqTTsXq3JnCu9NJ/+Nv+C0tWFtvTaj/jriLFuGtXAGhMPi6d1ReeDFeQz0yFiM8dHcKs2aSff5ZkmechezcmfyrL5OZ8hQiGEK5DolTxxI9+DD8VCuZJx4j/+YbIAShQYNJjD0DmUiSfeZp0v98jKpLLid64EGoXI6qK68mfd/diFic4A4DcFeswJn/OaIiTvK8C4kM3wevbh2ZR/5B4YP3kVVVVJ19Hs6SxYhQCFlZRfrhB3U8VlGBu2TRFhZHFR8gkfE4ne68h2C/bXFXLCd55jkgJc7n81C5HOE99qLzX+/H/XIpzqKFJE6fQHDAjtSdMIbwbsNIjBtPftaH+k6MRMDXpiY++hhkZRVeQx0yGie8+54kTj4NP59DxiuI7Dkcv7mZzJTJ1Nx0K/GRo8i99gpWt250uuV2Gs6ZgP3JR3S67W7cpYtxV6yg6oqJeA0NBHfaGZnQg37ssMPJPPoQwW36kRg3HmfJYuyPZtLpznuJDN+b7AvPEeo/gE533UfdScfhfrmUihNOKvd+e96nZJ54jMTpE8i/O43s1MnFyUtvCxmjpMTPpIkedCjBftvSetutrP7FXqw7/hid6rcC4Lokx00A36f5umtouX4S2ef/RWTvnxPcYQf8xkb9gxxnfbuuFH42i7d2DWsOO5B1vx4Nnoe7aiWr996d+vGnge8T3GEHAr16lyE1//EPNF97jU4nnXASslt3ZEUFhY9m0XrLjdSfOQ7n889oOPdMctPfQQnBmhGHYc/5RLvUnoff3ERoyFAiw/cm/djDtFw/iebrJyECASqOOxGVy+G3NKOyWRouPIeGM0/XFsTzUCVTucVlJnxFoE8f8H1yr76MrKrCnjsbd9VKRCiECEewamsBRc2Nt+hZ1fp63BXLi4lNteHHspRCRCJ4K1eg0hn8lmYQAnfFCigUNGApwfWwevQA3ye06yC6Tn1Bzz+tXYPyPdzFi8hMfoLESaeSOOlUCh+8R9M1V4FdaPPkHKdtotCywPP0DK/nEd3/QOIjjkLlc7grlmtXPxhEVCSwP5pF7tmpiIoEVrh2fYdjiwMlwF29CqQkPHQYhVkzCe26K1aXWryVy1GFPF5LC7JLLXUnjsFdvozIL/Yj+LN+OF8sIDxsD92jNjTwFp9bwLLKd7to7wkWg1d/3Vr9xNCbr9M08Ur9FNGRR+EuXYqIx8m9+LweQ3YaSPXV15I4dRwN55+lQwHf155pyUwV2/TWrAbLIvPEY7TecRtW9+7EjjgS++NZ+hw8F1XII2Jx3ZtQ+rtb5MMtvo+MV5B75SUSp4yl6oqJRA86hOD2/ZEVFfjRGEiL9N/+j05/uYPOd95L4cMZxEaOwm+oJ3XfXyESaQPRAZZIViKymbYfHwwiYrHy3A+WhayuwVmwgPybrxMfpcc0EQoR+fm+tNx8A96aVXS+5wFyL7+Is1gP8t7qVfq6rlqJCAapffBR6s+ZUH5gU1ZWkX3rDexP55I86zwCvftide9OeMhQmi6/BPuzTxHhCKIi0XaTFW8oEYtvNg60Ltq6+8TvHVYggGptJf/uO1jV1QT69CX3xqvYc2fjrVqJ/dFM3EULcRYuINR/AKGddqbw/ns0XXEpfkM9Vm0tIhAg/87b+M3NiBIwIbC6dcNZMB97xgeIYJBAz17Ysz/Wd3UshrVVdwofzsBZvJD8u9N1Rn3PvZCVVaQeuJf0Iw/hNzbirVpJZP8DCQ8aTPbpJ0n93z2IWAzn83nIZBIRj5N/43WUbSMrKym8Nx1/9Sry095GxmJE9hgOlkXq9lvJTpmMTCQIbNUDe+5s7E8+1ucspT6/jz/CmTtnk4H7DxdHldIqjo2wAqiiYyCk1D2g+KwDCAgGUYWCfqwrHEYV8qiCjYxGv9ar9DSFnkLH9/EzGR0fFT0qP5tFhII6g+C6ens4rOeYHBtZkdBxXTqlHRvLaktXWRY4Dn4+j5Cl9JLCz+WRkYh+Rs9x9DGK0+rKdcvxn8qkdQ+KxspTIvr8AptNzP6wKaT2mQChZ0XXS72Us9dFs1V6RLiUMdhQUrb9d0rZgfZtljIT7dtpn6EojTvt99vQd5QCX7VlUL5pmx1TSxv6bIubj2p/csrb9Pb19lUbz7B3/MEd92v//+3b6djmxv7dcT/1b7a5qc9+kvNR/yUyoAwoo+/UUUZnyYy2dFAhIUyv+jGAsn210lyGHwEoT4a3NZfByOg7klDlh9iMjHtuZPSTMX0rhwyJmcvwYwh4A94icxl+BKCCQnY3l+HHEPAqpcxl+BGAEsY9N+65kQFlQBkZUEYGlAFltDmVHp/e6BWWbY+w/Zv1ZA2o7wCSKhRQrS0bXo0hBCqTLleD8Zubio+zCQPqe5NloRyb0E47Ezt6DMoufG2ZqcpliR58KJFf7A9AYtx4RGWlXt3RfsmpAfWfGjD049jeyhUEdx5Ixcmn6bVdxeKNfmNjuQxP7IgRRA8+DIDK8y7SZRGKpQ78xobyo9ybzUyYq/5vmLtMhtDgIch990OEw/hNTWUzGDv0l8iqKnJvvIZauwaVzXYwfQqVzRLZd38CvfuQf+dtvNWrys+/G1DfSU8qVgs7ZgxVF11KYc4nhHbaGeeLBahCgeqrryPQsxdefR2xo0az7pij9LW3ioYrGMJPtZIYN574scdReP9dKk48mfqxJ+HV1W1yNYcxfd9GvocIR0iecRYtt97E2sMPJvvMFIRlEey7DfGRoyjM+pDCu9MIDdiJ6P4H6lUhpXp8ykeEwtizPyF13z0UPngPq3MXgtv3h3x+kybQgPo2brhSeulqKIT71ZeoQgFv1UqU6yLiMf23ZWHV1JD++/24y77UvaS0EMD3wXUJD9uD6EEHI6trUGldnk4J40x8Nyq+EcBvaSb35utUT5xE1RUTSYw/G5lI4ixYgLtkMbK6BnftWsLD98Gvr0ckkoiYruYiK6sARfSAA/Gbm/HWrkF26gQBC7FFrjj8MXesYJDC9GnIeJzQgB3JTn4C57NPceZ/Rv6dtwgP24PwoMFkHv4H9pzZiHAYZ+EXeMuXoRwHe/bH5KdPIzJsd0QySf7Vl3Hmz9crJzcREH//C9nKi9CUrg20sQphGysD+p88r29xPD/VCq4HwQBCWroajG3jp9OAQgRDiERCmzYpEJEofmsrMpHQ1TGzOR33CoGIxjZbz+n7BVWsJ+Rns4hAAOU6eilmadVdexe4WOFLhCP/+fc4lY/naTe59BqIjR1XKV0pJqSXqYLQa3JLN2F5H3/9FZClVfnt9ytt28wNIr9PSMpxkNU11Pz5L9Q+8TRVEyfp8jilnFhxHFDZDNGDDqH2qWf1Gl0p9d+lmgztXw/UPrpvX6wK2opVlfZp/73SPtLCb20ldsQIah+f3LZSPRReP0dXXIWvbJtA7z7U3HI7Kpej5o83UXnR7/BbWvQ5todZujlLx90QjNJy1y0q4HUdqm+4GZXL0nLrzVRPnISwLBrOOwurW3e9kDqfx89kcVcsJ/fCc3qBdGNj8cfKYllrXSRRxye6+BOWpQvIq5LZSaJyWR35u64uHEVxMTaU6+tplzmE++VScq+9jLduLRXHnUhoyG40nncWVq/e+E2NuqxoIKAXg1dUEB46DBGOkJ/2NiqX0+fe2oIq2OUKmEipi5L4qujah3VRLMfRtQlVsXZfRcVmYQW+N5Pn+4hYnNDOA2m66nIyjz6M/dEsrNquJM+9AHfhF+SnvUNoyG6Edh5IftrbupJLOEzlFVchQiH8lmacRYtQqVaiBxyEn0qhHIfci8/hrVxJ1WW/J9C7N9nn/0V26mQiP98Xa+ueWF27UZg+Db+xgcRZ5yIsSfrBv2HP+1SvwBcCP53GWbqE0C67kjh9AiISIX7sceRefpHEyWMJ774H9qdzSP31Tr3aPZMBFF59PTg2yrGJ/WoksUN/ibt8Gal77wbfp+I3pyCEJDRoMNnnnyX/6ivILl2oOu9CrJ69yL3wL3IvFd/PsQlY34/pK64sV+k0qXvuovrq6+gxZz7Jc87H+WIBoQE7krzwEvyGepLjzyI0YCcCPXtT/b+/bzMNrkvyjLMIDx0GroPf2kpo10EkzzgT5bpUX30tVq9eZKY+TdWVVxMeugeBvj+j+vfX6IrInkvl7y7HW7EMZ+kSam7+S1vZgnyO8KDBVF18mS5pkE7p6iy5LOHh+xAbfQzpRx8mfsyviY8eg9/aqsenbLpcnczq2o3k2eeRmfKUPq9zL8DPZam65HJCuw3Fb2qk0423IioqqDj+RAK9epN77hmqr7mOYP/+xTJ1cgsYo3wfEY+Tuv8e6k4cQ+bxR4ke+ktqbrqFlr/8mUCvXkT23Z/gdtuTeuA+fbc2NaGyWZouvgCkxJ4zm9ab/0T+rbdIPXAfgZ69dJGQujoi+x0Ankdo0GD8pkZCgwejHBdnySLWHXsU9pzZpB99GOUrAlv3QkSiiGRlcXCXuj5fPk9h5ofk33gde8HnZJ5+EnfhArJPP0lo0GBduq5Hj7YiiULiNzejbBtv1UrSDz5AcIcBulRTl1qEZeG3NNN6y400XXUFfi5LcJt+ZJ78J/bn8wjtNBDlOFhdu4PjbgHORNGrsrp2o9sLr6FyWRovv4z0Iw8R2Wtv3MWLsWfNpPq6P+Eu+wpn7mxkRQIhJX42Q/W11xM98GDqzzgVP50i0LsPXZ+YQnbKZFJ/v1+PD46D89k8spOfJPvsVArvv6dL9jQ3I4JBrK7dqL72evy6deTfflNX+ve99c2zEIhIBFlVhYzGwXaIHz2G2MjRuqpyqfq/anMWRNH5iez9c5Jnn0/u1Zdxl32lM+yqeINGY8ga/e4plctRddmVBHr1JvPMFF2ix/e3kMxEsaS1u/wrCh/NostDj7PVex+QOG0crXfeBigyk58k2G9bci88j8oXIBDUd3/P3iTGTQDPo/M9D1D520uJjT4Gq/tWhAYPoftr72D16EnrnbcRO/IoEqecRnzU0boKpWUVbT8ox0alUoR2HUz04EMhEFx/xlVKXTcpEMT++CNCg4eQvOgS3JUrkIkk8ZGjdPWw4r666BTa0wuGtLm0LGKHH0Fol131b5ZSm1couv4R7WA0NRHosTXxkaN0hRkpEZtx/L6/OEoIfUfZNuG9hhPo3Rdn7mzsuXN0eRkpCW7fv1zQ3aqpQXbthvfVlwT6bYuIRPSUQl0dfksLsms3XfZGoNM3K5YT2Ws4wW23Iz99Gu6ihQR+tg0iHsddvAjleVi1XYn8Yj+c+fNQBVuXiyvo0m6yphNWba3OhLsu4UGDUa6LPWsm0YMPQSSSOPM+RTkOfkM9gW23w/l0LoE+fXXZ7YULCO+xF4F+22LP/FCXn1u+jOAO/XGXLNaFgvvviLtkEapQIHrY4brm0to1+M1N+A0NW1g5bSFQ6eLr6yKRtspf6DquIhJpqzHuOEWXPacHfV/pwLJYk6jkaIhoFIIhVCalX4UXjyHCUR2M+n5bEOs4+Jl0OYgWoVBbnFM6XkRvU9lM+bVEKtWK8ortSKnNXV6X0FZ2QQe8kUixBm5B11kqtl/+TUK0/Ruhy2gXYzMRCGwS0g8DqmRm2r8Esv3npf8vXcD20X3HQLJj0NixcH37Ntqnr0ptdCiVvd6+7WsvlbMNxf+UPmtfWbnj8dt/1r7NjjWavmHQ+wNVwPQ3/3n7k9/Q/hv6YR3363gBNlVDqeO+G6vD1PGzjX1nc+18wxpIZprjRyYDyoAyMqAMKCMDysiAMqCMDCgjA8qAMjKgjAwoA8rIgDIyoAwoIwPKyIAyoIwMKAPKyIAyMqAMKCMDysiAMqCMDCgjA8qAMjKgjAwoA8rIgDIyoAwoIwPKgDIyoIwMKAPKyIAyMqAMKCMDysiAMqCMDCgjA8qAMjKgjAwoA8rIgDKgjAwoIwPKgDIyoIwMKAPKyIAyMqAMKCMDysiAMqCMDCgjA8qAMjKgDCgjA8rIgPqp6P8BEZ9r87Ysck4AAAAASUVORK5CYII=" alt="Logo Città dei Mestieri della Svizzera italiana" class="brand-logo">
+      <div class="brand-titles">
+        <h1>Compilazione Guidata Curriculum Vitae</h1>
+        <p>Città dei Mestieri della Svizzera italiana — Postazione Utente</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-demo" onclick="loadDemoData()" title="Carica un esempio precompilato per vedere come funziona">Carica Esempio</button>
+      <button type="button" class="btn-reset" onclick="resetAll()">Nuovo Utente / Cancella Tutto</button>
+    </div>
+  </header>
+
+  <!-- BARRA DEI 5 PASSI -->
+  <nav class="stepper">
+    <div class="step-pill active" onclick="goToStep(1)" id="pill-1">
+      <span class="num">1</span> Dati Personali e Permesso
+    </div>
+    <div class="step-pill" onclick="goToStep(2)" id="pill-2">
+      <span class="num">2</span> Esperienze Lavorative
+    </div>
+    <div class="step-pill" onclick="goToStep(3)" id="pill-3">
+      <span class="num">3</span> Formazione
+    </div>
+    <div class="step-pill" onclick="goToStep(4)" id="pill-4">
+      <span class="num">4</span> Competenze e Lingue (PEL)
+    </div>
+    <div class="step-pill" onclick="goToStep(5)" id="pill-5">
+      <span class="num">5</span> Tempo Libero e Stampa/Word
+    </div>
+  </nav>
+
+  <!-- AREA DI LAVORO -->
+  <main class="workspace">
+
+    <!-- COLONNA SINISTRA: WIZARD DI COMPILAZIONE -->
+    <section class="wizard-panel">
+      <div>
+
+        <!-- STEP 1: DATI PERSONALI E PERMESSO -->
+        <div class="step-content active" id="step-1">
+          <h2 class="step-title">Passo 1: Dati Personali e Permesso di Lavoro</h2>
+          <div class="step-helper">
+            Inserisci i tuoi dati di contatto. Mentre scrivi, vedrai il tuo Curriculum formarsi automaticamente nel foglio a destra. I campi lasciati vuoti non compariranno nel CV.
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nome">Nome *</label>
+              <input type="text" id="nome" placeholder="Es. Maria" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="cognome">Cognome *</label>
+              <input type="text" id="cognome" placeholder="Es. Rossi" oninput="updateCV()">
+            </div>
+            <div class="form-group full">
+              <label for="ruolo">Professione / Ruolo ricercato <span class="opt">(appare sotto il nome)</span></label>
+              <input type="text" id="ruolo" placeholder="Es. Addetta alle vendite / Aiuto cuoco / Magazziniere" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="telefono">Telefono / Cellulare *</label>
+              <input type="tel" id="telefono" placeholder="Es. 079 123 45 67" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="email">Indirizzo Email *</label>
+              <input type="email" id="email" placeholder="Es. maria.rossi@esempio.ch" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="indirizzo">Via e Numero civico</label>
+              <input type="text" id="indirizzo" placeholder="Es. Via Stazione 10" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="localita">CAP e Località (Domicilio)</label>
+              <input type="text" id="localita" placeholder="Es. 6500 Bellinzona" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="nazionalita">Nazionalità</label>
+              <input type="text" id="nazionalita" placeholder="Es. Svizzera / Italiana / Portoghese" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="permesso">Permesso di lavoro / Statuto</label>
+              <select id="permesso" onchange="updateCV()">
+                <option value="">-- Seleziona (opzionale) --</option>
+                <option value="Nazionalità Svizzera">Nazionalità Svizzera</option>
+                <option value="Permesso C (Domicilio)">Permesso C (Domicilio)</option>
+                <option value="Permesso B (Dimora)">Permesso B (Dimora)</option>
+                <option value="Permesso G (Frontaliere)">Permesso G (Frontaliere)</option>
+                <option value="Permesso L (Breve durata)">Permesso L (Breve durata)</option>
+                <option value="Permesso F / S">Permesso F / S</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="patente">Patente di guida / Mobilità <span class="opt">(opzionale)</span></label>
+              <select id="patente" onchange="updateCV()">
+                <option value="">-- Nessuna indicazione --</option>
+                <option value="Patente cat. B, automunito/a">Patente cat. B, automunito/a</option>
+                <option value="Patente cat. B">Patente cat. B</option>
+                <option value="Patente muletto (SUVA)">Patente muletto (SUVA)</option>
+                <option value="Patente cat. B + Patente muletto SUVA">Patente cat. B + Patente muletto SUVA</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="linkedin">Data di nascita o LinkedIn <span class="opt">(opzionale)</span></label>
+              <input type="text" id="linkedin" placeholder="Es. Nato/a il 12.05.1985" oninput="updateCV()">
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: ESPERIENZE LAVORATIVE -->
+        <div class="step-content" id="step-2">
+          <h2 class="step-title">Passo 2: Esperienze Lavorative</h2>
+          <div class="step-helper">
+            Parti dall'esperienza più recente. Descrivi brevemente 3-5 mansioni principali svolte. Puoi aggiungere tutte le esperienze che desideri con il pulsante blu in basso.
+          </div>
+
+          <div id="exp-list"></div>
+          <button type="button" class="btn-add" onclick="addExperience()">+ Aggiungi un'altra esperienza lavorativa</button>
+        </div>
+
+        <!-- STEP 3: FORMAZIONE -->
+        <div class="step-content" id="step-3">
+          <h2 class="step-title">Passo 3: Istruzione e Formazione</h2>
+          <div class="step-helper">
+            Inserisci le scuole frequentate, apprendistati (AFC / CFP), diplomi o corsi di perfezionamento svolti.
+          </div>
+
+          <div id="edu-list"></div>
+          <button type="button" class="btn-add" onclick="addEducation()">+ Aggiungi un'altra formazione o corso</button>
+        </div>
+
+        <!-- STEP 4: COMPETENZE PER SETTORE E LINGUE (PEL) -->
+        <div class="step-content" id="step-4">
+          <h2 class="step-title">Passo 4: Competenze Lavorative e Lingue</h2>
+          <div class="step-helper">
+            <strong>1. Scegli il tuo settore lavorativo</strong> per far apparire i suggerimenti rapidi: clicca sulle competenze che possiedi per aggiungerle al CV.
+          </div>
+
+          <div class="form-group full">
+            <label for="sector-select">Seleziona un settore per vedere le competenze consigliate:</label>
+            <select id="sector-select" onchange="renderSectorChips()">
+              <option value="generali">Competenze Trasversali (Valide per tutti i lavori)</option>
+              <option value="ufficio">Ufficio, Amministrazione e Segretariato</option>
+              <option value="ristorazione">Ristorazione, Cucina e Alberghiero</option>
+              <option value="vendita">Vendita, Commercio e Cassa</option>
+              <option value="edilizia">Edilizia, Artigianato e Manutenzione</option>
+              <option value="logistica">Logistica, Magazzino e Trasporti</option>
+              <option value="pulizie">Pulizie, Economia Domestica e Lavanderia</option>
+              <option value="cure">Cure, Assistenza e Socio-Sanitario</option>
+            </select>
+          </div>
+
+          <div id="sector-chips" class="chips-container"></div>
+
+          <div class="form-grid" style="align-items: end; margin-bottom: 10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="custom-skill">Oppure scrivi una competenza specifica:</label>
+              <input type="text" id="custom-skill" placeholder="Es. Utilizzo gestionale SAP / Saldatura TIG">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <button type="button" class="btn-nav btn-next" style="width:100%; padding: 12px;" onclick="addCustomSkill()">+ Aggiungi competenza</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <label>Competenze selezionate nel tuo CV (clicca per rimuovere):</label>
+            <div id="selected-skills" class="chips-container"></div>
+          </div>
+
+          <hr style="border:none; border-top:2px solid #E5E7EB; margin: 24px 0;">
+
+          <h3 style="margin-top:0; color: var(--cv-accent);">Conoscenze Linguistiche (Portfolio Europeo delle Lingue - PEL)</h3>
+          <p style="font-size:0.9rem; color:var(--muted); margin-top:0;">
+            Seleziona la lingua, il livello europeo (A1-C2 o Madrelingua) e, se vuoi, una specifica complementare (es. Ottimo, Buono, Scolastico).
+          </p>
+
+          <div id="lang-list"></div>
+          <button type="button" class="btn-add" onclick="addLanguage()">+ Aggiungi un'altra lingua</button>
+        </div>
+
+        <!-- STEP 5: TEMPO LIBERO E STAMPA / SALVATAGGIO WORD -->
+        <div class="step-content" id="step-5">
+          <h2 class="step-title">Passo 5: Tempo Libero e Esportazione</h2>
+          <div class="step-helper">
+            Inserisci se desideri i tuoi interessi nel tempo libero, poi controlla l'anteprima a destra e scegli se stampare direttamente o salvare in formato Word (<code>.docx</code>).
+          </div>
+
+          <div class="form-group full">
+            <label>Suggerimenti rapidi Tempo Libero (clicca per aggiungere):</label>
+            <div class="chips-container">
+              <button type="button" class="chip-btn" onclick="appendHobby('Sport e attività all\'aria aperta')">+ Sport e aria aperta</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Cucina')">+ Cucina</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Lettura')">+ Lettura</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Bricolage e fai-da-te')">+ Bricolage</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Volontariato')">+ Volontariato</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Giardinaggio')">+ Giardinaggio</button>
+              <button type="button" class="chip-btn" onclick="appendHobby('Viaggi')">+ Viaggi</button>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="tempo_libero">Tempo libero / Interessi <span class="opt">(opzionale)</span></label>
+            <textarea id="tempo_libero" placeholder="Es. Escursionismo in montagna, cucina tradizionale, volontariato locale" oninput="updateCV()"></textarea>
+          </div>
+
+          <div class="export-box">
+            <button type="button" class="btn-export btn-print" onclick="window.print()">
+              🖨️ STAMPA SUBITO IL CV
+              <span class="sub">Stampa su carta in formato A4 pulito</span>
+            </button>
+            <button type="button" class="btn-export btn-docx" onclick="downloadDocx()">
+              📄 SCARICA FILE WORD (.docx)
+              <span class="sub">Salva su chiavetta USB o apri in Microsoft Word</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PULSANTI AVANTI / INDIETRO -->
+      <div class="wizard-nav">
+        <button type="button" class="btn-nav btn-prev" id="btn-prev" onclick="changeStep(-1)" style="visibility:hidden;">← Indietro</button>
+        <span id="step-indicator" style="font-weight:700; color:var(--muted);">Passo 1 di 5</span>
+        <button type="button" class="btn-nav btn-next" id="btn-next" onclick="changeStep(1)">Avanti →</button>
+      </div>
+    </section>
+
+    <!-- COLONNA DESTRA: ANTEPRIMA FOGLIO A4 IN TEMPO REALE -->
+    <section class="preview-wrapper">
+      <div class="preview-toolbar">
+        <span>ANTEPRIMA IN TEMPO REALE (Formato A4)</span>
+        <span style="font-size:0.85rem;">I campi vuoti vengono nascosti automaticamente</span>
+      </div>
+
+      <div class="cv-sheet" id="cv-preview">
+        <!-- Generato dinamicamente da updateCV() -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER CON CREDITI RICHIESTI -->
+  <footer class="app-footer">
+    Servizio pubblico gratuito — <strong>Città dei Mestieri della Svizzera italiana</strong> &nbsp;|&nbsp; Webapp ideata da <strong>Elia Sgroi</strong>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATI E STATO DELL'APPLICAZIONE (SOLO IN MEMORIA LOCALE DELLA SESSIONE)
+    // =========================================================================
+    let currentStep = 1;
+
+    const SECTOR_SKILLS = {
+      generali: [
+        "Organizzazione", "Comunicazione", "Risoluzione dei problemi",
+        "Lavoro di squadra", "Puntualità e affidabilità", "Flessibilità oraria",
+        "Gestione dello stress", "Autonomia operativa", " Orientamento al cliente"
+      ],
+      ufficio: [
+        "Gestione di progetti", "Analisi dei dati", "Pacchetto MS Office (Word, Excel)",
+        "Gestione agenda e corrispondenza", "Accoglienza clienti e centralino",
+        "Archiviazione documentale", "Fatturazione e bollettini QR", "Redazione verbali e lettere"
+      ],
+      ristorazione: [
+        "Norme d'igiene e sicurezza (HACCP)", "Servizio ai tavoli e sala",
+        "Preparazione linea (Mise en place)", "Gestione cassa e comande",
+        "Caffetteria e servizio bar", "Lavaggio stoviglie e pulizia cucina",
+        "Accoglienza e consiglio alla clientela"
+      ],
+      vendita: [
+        "Consulenza e assistenza alla clientela", "Gestione cassa e POS",
+        "Allestimento scaffali e vetrine", "Controllo scadenze e merce",
+        "Gestione inventario e magazzino", "Ordine e pulizia del punto vendita"
+      ],
+      edilizia: [
+        "Lettura del disegno tecnico", "Utilizzo utensili elettrici e manuali",
+        "Rispetto norme di sicurezza SUVA", "Posa e manutenzione",
+        "Lavoro in cantiere in squadra", "Manutenzione ordinaria e straordinaria"
+      ],
+      logistica: [
+        "Carico e scarico merci", "Controllo bolle di consegna",
+        "Preparazione ordini (Picking / Packing)", "Gestione magazzino e scorte",
+        "Utilizzo transpallet e carrello elevatore", "Consegne puntuali"
+      ],
+      pulizie: [
+        "Pulizia uffici, negozi e abitazioni", "Sanificazione ambienti e servizi",
+        "Utilizzo macchinari professionali", "Dosaggio sicuro prodotti detergenti",
+        "Stiro e cura della biancheria", "Cura dei dettagli e discrezione"
+      ],
+      cure: [
+        "Assistenza nelle attività quotidiane", "Ascolto attivo ed empatia",
+        "Aiuto nell'igiene e mobilizzazione", "Collaborazione con il personale curante",
+        "Accompagnamento e animazione", "Rispetto della riservatezza"
+      ]
+    };
+
+    const MONTHS = [
+      "", "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+      "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"
+    ];
+
+    const PEL_LEVELS = [
+      { value: "Madrelingua", label: "Madrelingua" },
+      { value: "C2", label: "C2 - Padronanza completa (Livello avanzato)" },
+      { value: "C1", label: "C1 - Livello avanzato / Efficace" },
+      { value: "B2", label: "B2 - Livello intermedio superiore (Autonomo)" },
+      { value: "B1", label: "B1 - Livello intermedio (Soglia)" },
+      { value: "A2", label: "A2 - Livello elementare / Sopravvivenza" },
+      { value: "A1", label: "A1 - Livello base / Contatto" }
+    ];
+
+    const LANG_COMPLEMENTS = [
+      { value: "", label: "-- Nessuna nota aggiuntiva --" },
+      { value: "Madrelingua", label: "Madrelingua" },
+      { value: "Ottimo / Fluente", label: "Ottimo / Fluente" },
+      { value: "Buono (parlato e scritto)", label: "Buono (parlato e scritto)" },
+      { value: "Buono (comprensione e parlato)", label: "Buono (comprensione e parlato)" },
+      { value: "Discreto", label: "Discreto" },
+      { value: "Scolastico / Base", label: "Scolastico / Base" }
+    ];
+
+    let state = {
+      experiences: [
+        {
+          meseInizio: "Gennaio", annoInizio: "2022",
+          meseFine: "", annoFine: "", inCorso: true,
+          ruolo: "", azienda: "", mansioni: ""
+        }
+      ],
+      educations: [
+        {
+          periodo: "", titolo: "", istituto: ""
+        }
+      ],
+      skills: ["Organizzazione", "Comunicazione", "Lavoro di squadra"],
+      languages: [
+        { lingua: "Italiano", pel: "Madrelingua", complemento: "" }
+      ]
+    };
+
+    // =========================================================================
+    // INIZIALIZZAZIONE E NAVIGAZIONE WIZARD
+    // =========================================================================
+    function init() {
+      renderExperiences();
+      renderEducations();
+      renderSectorChips();
+      renderSelectedSkills();
+      renderLanguages();
+      updateCV();
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('step-' + i).classList.toggle('active', i === step);
+        document.getElementById('pill-' + i).classList.toggle('active', i === step);
+      }
+      document.getElementById('btn-prev').style.visibility = (step === 1) ? 'hidden' : 'visible';
+      document.getElementById('btn-next').style.visibility = (step === 5) ? 'hidden' : 'visible';
+      document.getElementById('step-indicator').textContent = `Passo ${step} di 5`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeStep(delta) {
+      const next = currentStep + delta;
+      if (next >= 1 && next <= 5) goToStep(next);
+    }
+
+    // =========================================================================
+    // GESTIONE ESPERIENZE LAVORATIVE
+    // =========================================================================
+    function monthOptions(selected) {
+      return MONTHS.map(m => `<option value="${m}" ${m === selected ? 'selected' : ''}>${m || '-- Mese --'}</option>`).join('');
+    }
+
+    function renderExperiences() {
+      const container = document.getElementById('exp-list');
+      container.innerHTML = state.experiences.map((exp, idx) => `
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Esperienza Lavorativa #${idx + 1}</span>
+            ${state.experiences.length > 1 ? `<button type="button" class="btn-remove" onclick="removeExperience(${idx})">Rimuovi</button>` : ''}
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Inizio (Mese e Anno)</label>
+              <div style="display:flex; gap:8px;">
+                <select onchange="updateExp(${idx}, 'meseInizio', this.value)" style="flex:1;">${monthOptions(exp.meseInizio)}</select>
+                <input type="text" placeholder="Anno (es. 2021)" value="${escapeAttr(exp.annoInizio)}" oninput="updateExp(${idx}, 'annoInizio', this.value)" style="width:130px;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Fine (o spunta "Corrente")</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select onchange="updateExp(${idx}, 'meseFine', this.value)" style="flex:1;" ${exp.inCorso ? 'disabled' : ''}>${monthOptions(exp.meseFine)}</select>
+                <input type="text" placeholder="Anno" value="${escapeAttr(exp.annoFine)}" oninput="updateExp(${idx}, 'annoFine', this.value)" style="width:105px;" ${exp.inCorso ? 'disabled' : ''}>
+                <label style="display:flex; align-items:center; gap:4px; margin:0; font-size:0.9rem; cursor:pointer;">
+                  <input type="checkbox" ${exp.inCorso ? 'checked' : ''} onchange="updateExp(${idx}, 'inCorso', this.checked)"> Corrente
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ruolo / Mansione svolta</label>
+              <input type="text" placeholder="Es. Responsabile ufficio / Magazziniere" value="${escapeAttr(exp.ruolo)}" oninput="updateExp(${idx}, 'ruolo', this.value)">
+            </div>
+            <div class="form-group">
+              <label>Azienda e Località</label>
+              <input type="text" placeholder="Es. Rossi SA, Bellinzona" value="${escapeAttr(exp.azienda)}" oninput="updateExp(${idx}, 'azienda', this.value)">
+            </div>
+            <div class="form-group full" style="margin-bottom:0;">
+              <label>Principali mansioni svolte <span class="opt">(punta sulla brevità: 3-5 aspetti chiave)</span></label>
+              <textarea placeholder="Es. Gestione ordini, accoglienza clienti, controllo qualità..." oninput="updateExp(${idx}, 'mansioni', this.value)">${escapeHtml(exp.mansioni)}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateExp(idx, field, val) {
+      state.experiences[idx][field] = val;
+      if (field === 'inCorso') renderExperiences();
+      updateCV();
+    }
+
+    function addExperience() {
+      state.experiences.push({
+        meseInizio: "", annoInizio: "", meseFine: "", annoFine: "", inCorso: false,
+        ruolo: "", azienda: "", mansioni: ""
+      });
+      renderExperiences();
+      updateCV();
+    }
+
+    function removeExperience(idx) {
+      state.experiences.splice(idx, 1);
+      renderExperiences();
+      updateCV();
+    }
+
+    // =========================================================================
+    // GESTIONE FORMAZIONE
+    // =========================================================================
+    function renderEducations() {
+      const container = document.getElementById('edu-list');
+      container.innerHTML = state.educations.map((edu, idx) => `
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Formazione / Corso #${idx + 1}</span>
+            ${state.educations.length > 1 ? `<button type="button" class="btn-remove" onclick="removeEducation(${idx})">Rimuovi</button>` : ''}
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Periodo / Anno</label>
+              <input type="text" placeholder="Es. Settembre 2018 – Giugno 2021" value="${escapeAttr(edu.periodo)}" oninput="updateEdu(${idx}, 'periodo', this.value)">
+            </div>
+            <div class="form-group">
+              <label>Titolo / Diploma / Corso</label>
+              <input type="text" placeholder="Es. AFC Impiegato di commercio" value="${escapeAttr(edu.titolo)}" oninput="updateEdu(${idx}, 'titolo', this.value)">
+            </div>
+            <div class="form-group full" style="margin-bottom:0;">
+              <label>Scuola / Istituto e Località</label>
+              <input type="text" placeholder="Es. Scuola professionale commerciale, Bellinzona" value="${escapeAttr(edu.istituto)}" oninput="updateEdu(${idx}, 'istituto', this.value)">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateEdu(idx, field, val) {
+      state.educations[idx][field] = val;
+      updateCV();
+    }
+
+    function addEducation() {
+      state.educations.push({ periodo: "", titolo: "", istituto: "" });
+      renderEducations();
+      updateCV();
+    }
+
+    function removeEducation(idx) {
+      state.educations.splice(idx, 1);
+      renderEducations();
+      updateCV();
+    }
+
+    // =========================================================================
+    // GESTIONE COMPETENZE PER SETTORE
+    // =========================================================================
+    function renderSectorChips() {
+      const sector = document.getElementById('sector-select').value;
+      const list = SECTOR_SKILLS[sector] || [];
+      const container = document.getElementById('sector-chips');
+      container.innerHTML = list.map(skill => {
+        const isSel = state.skills.includes(skill);
+        return `<button type="button" class="chip-btn ${isSel ? 'selected' : ''}" onclick="toggleSkill('${skill.replace(/'/g, "\'")}')">
+          ${isSel ? '✓ ' : '+ '}${escapeHtml(skill)}
+        </button>`;
+      }).join('');
+    }
+
+    function renderSelectedSkills() {
+      const container = document.getElementById('selected-skills');
+      if (state.skills.length === 0) {
+        container.innerHTML = `<span style="color:var(--muted); font-size:0.9rem;">Nessuna competenza selezionata. Clicca sui bottoni qui sopra per aggiungerle.</span>`;
+        return;
+      }
+      container.innerHTML = state.skills.map(skill => `
+        <button type="button" class="chip-btn selected" onclick="toggleSkill('${skill.replace(/'/g, "\'")}')" title="Clicca per rimuovere">
+          ✕ ${escapeHtml(skill)}
+        </button>
+      `).join('');
+    }
+
+    function toggleSkill(skill) {
+      const idx = state.skills.indexOf(skill);
+      if (idx >= 0) {
+        state.skills.splice(idx, 1);
+      } else {
+        state.skills.push(skill);
+      }
+      renderSectorChips();
+      renderSelectedSkills();
+      updateCV();
+    }
+
+    function addCustomSkill() {
+      const input = document.getElementById('custom-skill');
+      const val = input.value.trim();
+      if (val && !state.skills.includes(val)) {
+        state.skills.push(val);
+        input.value = '';
+        renderSectorChips();
+        renderSelectedSkills();
+        updateCV();
+      }
+    }
+
+    // =========================================================================
+    // GESTIONE LINGUE (PORTFOLIO EUROPEO DELLE LINGUE - PEL + COMPLEMENTO)
+    // =========================================================================
+    function renderLanguages() {
+      const container = document.getElementById('lang-list');
+      container.innerHTML = state.languages.map((l, idx) => `
+        <div class="item-card" style="padding:14px;">
+          <div class="form-grid" style="grid-template-columns: 1.1fr 1.3fr 1.2fr auto; align-items:end; gap:10px;">
+            <div class="form-group" style="margin:0;">
+              <label>Lingua</label>
+              <input type="text" list="common-langs" placeholder="Es. Italiano, Tedesco..." value="${escapeAttr(l.lingua)}" oninput="updateLang(${idx}, 'lingua', this.value)">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Livello Europeo (PEL)</label>
+              <select onchange="updateLang(${idx}, 'pel', this.value)">
+                ${PEL_LEVELS.map(p => `<option value="${p.value}" ${p.value === l.pel ? 'selected' : ''}>${p.label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Complemento <span class="opt">(opz.)</span></label>
+              <select onchange="updateLang(${idx}, 'complemento', this.value)">
+                ${LANG_COMPLEMENTS.map(c => `<option value="${c.value}" ${c.value === l.complemento ? 'selected' : ''}>${c.label}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              ${state.languages.length > 1 ? `<button type="button" class="btn-remove" style="padding:12px;" onclick="removeLanguage(${idx})">✕</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateLang(idx, field, val) {
+      state.languages[idx][field] = val;
+      updateCV();
+    }
+
+    function addLanguage() {
+      state.languages.push({ lingua: "", pel: "B1", complemento: "Buono (parlato e scritto)" });
+      renderLanguages();
+      updateCV();
+    }
+
+    function removeLanguage(idx) {
+      state.languages.splice(idx, 1);
+      renderLanguages();
+      updateCV();
+    }
+
+    // =========================================================================
+    // TEMPO LIBERO
+    // =========================================================================
+    function appendHobby(text) {
+      const el = document.getElementById('tempo_libero');
+      const cur = el.value.trim();
+      if (!cur) {
+        el.value = text;
+      } else if (!cur.toLowerCase().includes(text.toLowerCase())) {
+        el.value = cur + ", " + text;
+      }
+      updateCV();
+    }
+
+    // =========================================================================
+    // FORMATTAZIONE DATI E AGGIORNAMENTO ANTEPRIMA CV (ISPIRATA AL MODELLO)
+    // =========================================================================
+    function getVal(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    }
+
+    function formatExpDate(exp) {
+      const start = [exp.meseInizio, exp.annoInizio].filter(Boolean).join(" ");
+      const end = exp.inCorso ? "Corrente" : [exp.meseFine, exp.annoFine].filter(Boolean).join(" ");
+      if (start && end) return `${start} – ${end}`;
+      return start || end || "";
+    }
+
+    function formatLangLabel(l) {
+      if (!l.lingua.trim()) return "";
+      let details = [];
+      if (l.pel) details.push(l.pel === "Madrelingua" ? "Madrelingua" : `Livello ${l.pel}`);
+      if (l.complemento && l.complemento !== l.pel) details.push(l.complemento);
+      return details.length ? `${l.lingua.trim()}: ${details.join(" - ")}` : l.lingua.trim();
+    }
+
+    function updateCV() {
+      const nome = getVal('nome');
+      const cognome = getVal('cognome');
+      const fullName = [nome, cognome].filter(Boolean).join(" ") || "Nome Cognome";
+      const ruolo = getVal('ruolo');
+
+      // Contatti e dati personali in griglia ordinata
+      const indirizzoCompleto = [getVal('indirizzo'), getVal('localita')].filter(Boolean).join(", ");
+      const contatti = [
+        getVal('email'),
+        getVal('telefono'),
+        indirizzoCompleto,
+        getVal('nazionalita') ? `Nazionalità: ${getVal('nazionalita')}` : "",
+        getVal('permesso'),
+        getVal('patente'),
+        getVal('linkedin')
+      ].filter(Boolean);
+
+      // Esperienze valide
+      const validExps = state.experiences.filter(e => e.ruolo.trim() || e.azienda.trim() || e.mansioni.trim());
+      // Formazioni valide
+      const validEdus = state.educations.filter(ed => ed.titolo.trim() || ed.istituto.trim() || ed.periodo.trim());
+      // Lingue valide
+      const validLangs = state.languages.filter(l => l.lingua.trim());
+      const tempoLibero = getVal('tempo_libero');
+
+      let html = `
+        <h1 class="cv-header-name">${escapeHtml(fullName)}</h1>
+        ${ruolo ? `<div class="cv-header-role">${escapeHtml(ruolo)}</div>` : `<div style="height:8px;"></div>`}
+        <div class="cv-contact-bar">
+          ${contatti.length ? contatti.map(c => `<div>${escapeHtml(c)}</div>`).join('') : `<div>email@esempio.ch</div><div>079 000 00 00</div><div>Bellinzona</div>`}
+        </div>
+      `;
+
+      // SEZIONE ESPERIENZA
+      if (validExps.length > 0) {
+        html += `<div class="cv-section">
+          <h2 class="cv-section-title">Esperienza</h2>
+          ${validExps.map(exp => {
+            const dateStr = formatExpDate(exp);
+            const titleLine = [exp.ruolo.trim(), exp.azienda.trim()].filter(Boolean).join(" — ");
+            return `<div class="cv-entry">
+              ${dateStr ? `<div class="cv-entry-dates">${escapeHtml(dateStr)}</div>` : ''}
+              ${titleLine ? `<div class="cv-entry-title">${escapeHtml(titleLine)}</div>` : ''}
+              ${exp.mansioni.trim() ? `<div class="cv-entry-desc">${escapeHtml(exp.mansioni.trim())}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }
+
+      // SEZIONE ISTRUZIONE E FORMAZIONE
+      if (validEdus.length > 0) {
+        html += `<div class="cv-section">
+          <h2 class="cv-section-title">Istruzione e Formazione</h2>
+          ${validEdus.map(edu => {
+            const line = [edu.titolo.trim(), edu.istituto.trim()].filter(Boolean).join(", ");
+            return `<div class="cv-entry">
+              ${edu.periodo.trim() ? `<div class="cv-entry-dates">${escapeHtml(edu.periodo.trim())}</div>` : ''}
+              ${line ? `<div class="cv-entry-title">${escapeHtml(line)}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }
+
+      // SEZIONE COMPETENZE LAVORATIVE (GRIGLIA 3 COLONNE COME NEL MODELLO)
+      if (state.skills.length > 0) {
+        html += `<div class="cv-section">
+          <h2 class="cv-section-title">Competenze</h2>
+          <div class="cv-grid-3">
+            ${state.skills.map(s => `<div>• ${escapeHtml(s)}</div>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      // SEZIONE LINGUE (PORTFOLIO EUROPEO)
+      if (validLangs.length > 0) {
+        html += `<div class="cv-section">
+          <h2 class="cv-section-title">Conoscenze Linguistiche</h2>
+          <div class="cv-grid-2">
+            ${validLangs.map(l => `<div>• ${escapeHtml(formatLangLabel(l))}</div>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      // SEZIONE TEMPO LIBERO
+      if (tempoLibero) {
+        html += `<div class="cv-section">
+          <h2 class="cv-section-title">Tempo Libero e Interessi</h2>
+          <div class="cv-entry-desc">${escapeHtml(tempoLibero)}</div>
+        </div>`;
+      }
+
+      document.getElementById('cv-preview').innerHTML = html;
+    }
+
+    // =========================================================================
+    // GENERAZIONE PROGRAMMATICA DEL FILE WORD (.DOCX) TRAMITE DOCX.JS
+    // Usa tabelle a bordi invisibili per garantire che l'impaginazione a 3 colonne
+    // non salti mai se l'utente o l'operatore modifica il file in Microsoft Word.
+    // =========================================================================
+    async function downloadDocx() {
+      if (typeof docx === "undefined") {
+        alert("Impossibile caricare la libreria Word (verifica la connessione internet del PC) oppure usa il pulsante verde 'Stampa subito il CV'.");
+        return;
+      }
+
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, BorderStyle, HeadingLevel, AlignmentType
+      } = docx;
+
+      const nome = getVal('nome');
+      const cognome = getVal('cognome');
+      const fullName = [nome, cognome].filter(Boolean).join(" ") || "Nome Cognome";
+      const ruolo = getVal('ruolo');
+
+      const indirizzoCompleto = [getVal('indirizzo'), getVal('localita')].filter(Boolean).join(", ");
+      const contatti = [
+        getVal('email'),
+        getVal('telefono'),
+        indirizzoCompleto,
+        getVal('nazionalita') ? `Nazionalità: ${getVal('nazionalita')}` : "",
+        getVal('permesso'),
+        getVal('patente'),
+        getVal('linkedin')
+      ].filter(Boolean);
+
+      const noBorders = {
+        top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
+      };
+
+      function makeGridTable(items, cols) {
+        const rows = [];
+        for (let i = 0; i < items.length; i += cols) {
+          const cells = [];
+          for (let c = 0; c < cols; c++) {
+            const text = items[i + c] || "";
+            cells.push(new TableCell({
+              width: { size: Math.floor(100 / cols), type: WidthType.PERCENTAGE },
+              borders: noBorders,
+              children: [
+                new Paragraph({
+                  spacing: { after: 80 },
+                  children: [new TextRun({ text: text, size: 20, font: "Calibri" })]
+                })
+              ]
+            }));
+          }
+          rows.push(new TableRow({ children: cells }));
+        }
+        return new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: rows
+        });
+      }
+
+      function sectionHeader(title) {
+        return new Paragraph({
+          spacing: { before: 280, after: 120 },
+          border: {
+            bottom: { color: "1E3A5F", space: 4, style: BorderStyle.SINGLE, size: 8 }
+          },
+          children: [
+            new TextRun({
+              text: title.toUpperCase(),
+              bold: true,
+              size: 24,
+              color: "1E3A5F",
+              font: "Calibri"
+            })
+          ]
+        });
+      }
+
+      const children = [];
+
+      // Intestazione Nome e Cognome
+      children.push(new Paragraph({
+        spacing: { after: 40 },
+        children: [
+          new TextRun({ text: fullName, bold: true, size: 48, color: "111827", font: "Calibri" })
+        ]
+      }));
+
+      // Ruolo ricercato
+      if (ruolo) {
+        children.push(new Paragraph({
+          spacing: { after: 160 },
+          children: [
+            new TextRun({ text: ruolo.toUpperCase(), bold: true, size: 26, color: "1E3A5F", font: "Calibri" })
+          ]
+        }));
+      }
+
+      // Barra contatti (Tabella invisibile a 3 colonne)
+      if (contatti.length > 0) {
+        children.push(makeGridTable(contatti, 3));
+      }
+
+      // Sezione Esperienza
+      const validExps = state.experiences.filter(e => e.ruolo.trim() || e.azienda.trim() || e.mansioni.trim());
+      if (validExps.length > 0) {
+        children.push(sectionHeader("Esperienza"));
+        validExps.forEach(exp => {
+          const dateStr = formatExpDate(exp);
+          const titleLine = [exp.ruolo.trim(), exp.azienda.trim()].filter(Boolean).join(" — ");
+          if (dateStr) {
+            children.push(new Paragraph({
+              spacing: { before: 120, after: 20 },
+              children: [new TextRun({ text: dateStr, bold: true, size: 19, color: "4B5563", font: "Calibri" })]
+            }));
+          }
+          if (titleLine) {
+            children.push(new Paragraph({
+              spacing: { after: 40 },
+              children: [new TextRun({ text: titleLine, bold: true, size: 22, color: "111827", font: "Calibri" })]
+            }));
+          }
+          if (exp.mansioni.trim()) {
+            exp.mansioni.trim().split(/\r?\n/).forEach(line => {
+              children.push(new Paragraph({
+                spacing: { after: 60 },
+                children: [new TextRun({ text: line, size: 20, font: "Calibri" })]
+              }));
+            });
+          }
+        });
+      }
+
+      // Sezione Istruzione e Formazione
+      const validEdus = state.educations.filter(ed => ed.titolo.trim() || ed.istituto.trim() || ed.periodo.trim());
+      if (validEdus.length > 0) {
+        children.push(sectionHeader("Istruzione e Formazione"));
+        validEdus.forEach(edu => {
+          if (edu.periodo.trim()) {
+            children.push(new Paragraph({
+              spacing: { before: 100, after: 20 },
+              children: [new TextRun({ text: edu.periodo.trim(), bold: true, size: 19, color: "4B5563", font: "Calibri" })]
+            }));
+          }
+          const line = [edu.titolo.trim(), edu.istituto.trim()].filter(Boolean).join(", ");
+          if (line) {
+            children.push(new Paragraph({
+              spacing: { after: 80 },
+              children: [new TextRun({ text: line, bold: true, size: 22, color: "111827", font: "Calibri" })]
+            }));
+          }
+        });
+      }
+
+      // Sezione Competenze (Tabella invisibile a 3 colonne fedele al modello)
+      if (state.skills.length > 0) {
+        children.push(sectionHeader("Competenze"));
+        children.push(makeGridTable(state.skills.map(s => "• " + s), 3));
+      }
+
+      // Sezione Lingue (Tabella invisibile a 2 colonne con livello PEL)
+      const validLangs = state.languages.filter(l => l.lingua.trim());
+      if (validLangs.length > 0) {
+        children.push(sectionHeader("Conoscenze Linguistiche"));
+        children.push(makeGridTable(validLangs.map(l => "• " + formatLangLabel(l)), 2));
+      }
+
+      // Sezione Tempo Libero
+      const tempoLibero = getVal('tempo_libero');
+      if (tempoLibero) {
+        children.push(sectionHeader("Tempo Libero e Interessi"));
+        children.push(new Paragraph({
+          spacing: { after: 80 },
+          children: [new TextRun({ text: tempoLibero, size: 20, font: "Calibri" })]
+        }));
+      }
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              margin: { top: 900, right: 900, bottom: 900, left: 900 }
+            }
+          },
+          children: children
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const safeName = fullName.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CV_${safeName}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // PULSANTE "NUOVO UTENTE / CANCELLA TUTTO" E DATI DI ESEMPIO
+    // =========================================================================
+    function resetAll() {
+      if (!confirm("Vuoi cancellare tutti i dati inseriti per preparare la postazione a un nuovo utente?")) return;
+      ['nome','cognome','ruolo','telefono','email','indirizzo','localita','nazionalita','permesso','patente','linkedin','tempo_libero'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      state.experiences = [{ meseInizio: "", annoInizio: "", meseFine: "", annoFine: "", inCorso: false, ruolo: "", azienda: "", mansioni: "" }];
+      state.educations = [{ periodo: "", titolo: "", istituto: "" }];
+      state.skills = [];
+      state.languages = [{ lingua: "Italiano", pel: "Madrelingua", complemento: "" }];
+      init();
+      goToStep(1);
+    }
+
+    function loadDemoData() {
+      document.getElementById('nome').value = "Pupetta";
+      document.getElementById('cognome').value = "Costa";
+      document.getElementById('ruolo').value = "Capufficio / Responsabile Amministrativa";
+      document.getElementById('telefono').value = "079 223 75 80";
+      document.getElementById('email').value = "costa@esempio.ch";
+      document.getElementById('indirizzo').value = "Viale Stazione 15";
+      document.getElementById('localita').value = "6500 Bellinzona";
+      document.getElementById('nazionalita').value = "Svizzera";
+      document.getElementById('permesso').value = "Nazionalità Svizzera";
+      document.getElementById('patente').value = "Patente cat. B, automunito/a";
+      document.getElementById('tempo_libero').value = "Escursionismo in Ticino, lettura, volontariato locale";
+
+      state.experiences = [
+        {
+          meseInizio: "Gennaio", annoInizio: "2021", meseFine: "", annoFine: "", inCorso: true,
+          ruolo: "Responsabile ufficio", azienda: "The Phone Company, Bellinzona",
+          mansioni: "Coordinamento della segreteria, gestione agenda e corrispondenza, accoglienza clientela e fatturazione QR."
+        },
+        {
+          meseInizio: "Marzo", annoInizio: "2018", meseFine: "Dicembre", annoFine: "2020", inCorso: false,
+          ruolo: "Impiegata amministrativa", azienda: "Nod Publishing, Lugano",
+          mansioni: "Gestione archivio documentale, supporto alla contabilità e redazione verbali."
+        }
+      ];
+      state.educations = [
+        {
+          periodo: "Settembre 2015 – Giugno 2018",
+          titolo: "AFC Impiegata di commercio",
+          istituto: "Scuola professionale commerciale, Bellinzona"
+        }
+      ];
+      state.skills = [
+        "Gestione di progetti", "Analisi dei dati", "Comunicazione",
+        "Organizzazione", "Risoluzione dei problemi", "Pacchetto MS Office (Word, Excel)"
+      ];
+      state.languages = [
+        { lingua: "Italiano", pel: "Madrelingua", complemento: "" },
+        { lingua: "Tedesco", pel: "B1", complemento: "Buono (parlato e scritto)" },
+        { lingua: "Francese", pel: "B2", complemento: "Ottimo / Fluente" }
+      ];
+      init();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

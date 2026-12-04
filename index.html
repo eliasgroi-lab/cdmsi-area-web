@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="it-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area Web – Città dei mestieri della Svizzera italiana</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <!-- HEADER ISTITUZIONALE + ACCESSIBILITÀ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="assets/logoCDMSI.png" alt="Logo Città dei mestieri della Svizzera italiana" class="brand-logo">
+        <div class="brand-text">
+          <h1>Area Web CDMSI</h1>
+          <p>Da dove vuoi iniziare oggi?</p>
+        </div>
+      </div>
+
+      <div class="header-actions" aria-label="Strumenti di accessibilità e aiuto">
+        <button type="button" id="btn-font-toggle" class="btn btn-outline" aria-pressed="false" title="Ingrandisci o riduci il testo">
+          <span aria-hidden="true">🔍</span> Testo grande (A+)
+        </button>
+        <button type="button" id="btn-quick-help" class="btn btn-primary" data-open-modal="help-modal">
+          <span aria-hidden="true">🆘</span> Aiuto PC
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AVVISO SICUREZZA KIOSK -->
+  <div class="kiosk-banner" role="alert">
+    <div class="container kiosk-banner-inner">
+      <span class="kiosk-icon" aria-hidden="true">⚠️</span>
+      <p>
+        <strong>Computer pubblico:</strong> allo spegnimento tutti i file vengono cancellati.
+        Salva sempre i tuoi documenti su <strong>chiavetta USB</strong> o inviateli via <strong>email</strong>, e fai <strong>Esci (Logout)</strong> prima di alzarti.
+      </p>
+    </div>
+  </div>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="container main-content">
+
+    <!-- SEZIONE 1: STRUMENTI IN EVIDENZA -->
+    <section class="section" aria-labelledby="title-tools">
+      <div class="section-header">
+        <h2 id="title-tools">Strumenti per la tua candidatura</h2>
+        <p class="section-subtitle">Clicca su uno strumento per iniziare subito</p>
+      </div>
+      <div id="tools-grid" class="tools-grid">
+        <!-- Popolato automaticamente da js/app.js -->
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: LINK UTILI PER CATEGORIA -->
+    <section class="section" aria-labelledby="title-links">
+      <div class="section-header">
+        <h2 id="title-links">Siti e portali utili</h2>
+        <p class="section-subtitle">Tutti i collegamenti si aprono in una nuova scheda</p>
+      </div>
+      <div id="categories-container" class="categories-stack">
+        <!-- Popolato automaticamente da js/app.js -->
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: CHECK-LIST PRIMA DI ALZARSI -->
+    <section class="section checklist-box" aria-labelledby="title-checklist">
+      <div class="checklist-header">
+        <h2 id="title-checklist">✅ Prima di alzarti dal computer</h2>
+        <p>Spunta questi 3 passaggi per non perdere il tuo lavoro e proteggere la tua privacy:</p>
+      </div>
+      <ul id="checklist-items" class="checklist-list">
+        <!-- Popolato automaticamente da js/app.js -->
+      </ul>
+      <div id="checklist-done" class="checklist-done hidden" role="status">
+        Perfetto! Hai controllato tutto. Puoi chiudere il browser e lasciare la postazione in sicurezza.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Città dei mestieri della Svizzera italiana</strong> – Area Web Pubblica</p>
+      <p class="footer-note">Hai bisogno di supporto? Rivolgiti ai consulenti presenti in sala.</p>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- MODALE 1: GENERATORE EMAIL DI CANDIDATURA                           -->
+  <!-- =================================================================== -->
+  <div id="email-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="email-modal-title">✉️ Scrivi l'Email di candidatura</h2>
+        <button type="button" class="btn-close" data-close-modal aria-label="Chiudi finestra">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          Compila i campi qui sotto: il testo dell'email si aggiorna da solo. Poi clicca su <strong>Copia</strong> e incollalo nella tua casella di posta.
+        </p>
+
+        <form id="email-form" class="email-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email-type">Tipo di candidatura</label>
+              <select id="email-type">
+                <option value="annuncio">Risposta a un annuncio di lavoro</option>
+                <option value="spontanea">Candidatura spontanea</option>
+                <option value="apprendistato">Richiesta posto di apprendistato / tirocinio</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="email-name">Il tuo nome e cognome</label>
+              <input type="text" id="email-name" placeholder="Es. Marco Rossi">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email-role">Ruolo o professione</label>
+              <input type="text" id="email-role" placeholder="Es. Impiegato di commercio / Magazziniere">
+            </div>
+
+            <div class="form-group">
+              <label for="email-company">Nome dell'azienda (facoltativo)</label>
+              <input type="text" id="email-company" placeholder="Es. Azienda SA">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email-phone">Tuo numero di telefono (facoltativo)</label>
+            <input type="tel" id="email-phone" placeholder="Es. 079 123 45 67">
+          </div>
+        </form>
+
+        <div class="email-output">
+          <div class="output-block">
+            <div class="output-header">
+              <label for="output-subject"><strong>Oggetto dell'email</strong></label>
+              <button type="button" class="btn btn-sm btn-primary" data-copy-target="output-subject">
+                📋 Copia oggetto
+              </button>
+            </div>
+            <input type="text" id="output-subject" class="output-field" readonly>
+          </div>
+
+          <div class="output-block">
+            <div class="output-header">
+              <label for="output-body"><strong>Testo dell'email</strong></label>
+              <button type="button" class="btn btn-sm btn-primary" data-copy-target="output-body">
+                📋 Copia testo
+              </button>
+            </div>
+            <textarea id="output-body" class="output-field output-textarea" rows="10" readonly></textarea>
+          </div>
+
+          <p class="reminder-attach">
+            📎 <strong>Ricorda:</strong> quando incolli il testo nella tua email, allega anche il tuo CV in formato PDF!
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-reset-email" class="btn btn-outline">Pulisci campi</button>
+        <button type="button" class="btn btn-primary" data-close-modal>Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODALE 2: PRONTO SOCCORSO PC                                        -->
+  <!-- =================================================================== -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="help-modal-title">🆘 Pronto Soccorso PC – Guide rapide</h2>
+        <button type="button" class="btn-close" data-close-modal aria-label="Chiudi finestra">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="pc-help-list" class="help-list">
+          <!-- Popolato automaticamente da js/app.js -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal>Ho capito, chiudi</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
