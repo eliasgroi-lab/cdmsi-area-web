@@ -141,6 +141,24 @@ const CDMSI_DATA = {
           desc: "Calcola i tempi di viaggio in treno o bus per raggiungere un colloquio.",
           url: "https://www.ffs.ch",
           icon: "🚆"
+        },
+        {
+          title: "Riconoscimento diplomi",
+          desc: "Scopri la procedura per riconoscere un diploma estero",
+          url: "https://www.riconoscimento.swiss",
+          icon: "🛠️"
+        },
+        {
+          title: "Permesso di lavoro",
+          desc: "FAQ Sezione della popolazione - stranieri",
+          url: "https://www4.ti.ch/di/spop/stranieri",
+          icon: "🛠️"
+        },
+        {
+          title: "Calcolo salario",
+          desc: "Calcolatore dello stipendio a livello nazionale",
+          url: "https://nlr.seco.admin.ch/home",
+          icon: "🛠️"
         }
       ]
     }
