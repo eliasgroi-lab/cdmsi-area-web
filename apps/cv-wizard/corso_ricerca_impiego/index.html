@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cercare lavoro in Ticino – Corso base | Città dei mestieri</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Libreria leggera per generare il QR code lato client (con fallback in export.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/export.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <!-- HEADER ISTITUZIONALE CDMSI -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div class="brand">
+        <img id="header-logo" src="../../assets/CM_logo-uff_vuoto.png" alt="Logo Città dei mestieri della Svizzera italiana" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-kicker">Area Web – Percorso autonomo</span>
+          <span class="brand-title">Cercare lavoro in Ticino</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-pill" id="global-progress" aria-live="polite">
+          0 / 4 moduli completati
+        </div>
+        <a id="btn-back-home" href="../../index.html" class="btn btn-outline">
+          ← Torna all'Area Web
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- ================================================================
+         VISTA 1: HOME DEL CORSO (4 MODULI + GUIDE RAPIDE)
+         ================================================================ -->
+    <section id="view-home" class="view active" aria-labelledby="hero-title">
+      <div class="hero-card">
+        <div class="hero-badges">
+          <span class="badge">Massimo 15 minuti</span>
+          <span class="badge">Senza audio</span>
+          <span class="badge">100% gratuito</span>
+        </div>
+        <h1 id="hero-title">Cercare lavoro in Ticino: le basi in 15 minuti</h1>
+        <p id="hero-subtitle" class="hero-subtitle">
+          Scegli il modulo che ti serve di più oppure falli tutti e 4 nell'ordine che preferisci.
+        </p>
+      </div>
+
+      <div class="section-heading">
+        <h2>Scegli un modulo (3–4 minuti ciascuno)</h2>
+      </div>
+
+      <!-- Popolato da app.js usando CORSO_DATA.modules -->
+      <div id="modules-grid" class="modules-grid"></div>
+
+      <!-- Barra accesso diretto alla scheda riassuntiva -->
+      <div id="home-summary-bar" class="summary-cta-card">
+        <div class="summary-cta-text">
+          <h3 id="summary-cta-title">Scheda riassuntiva, QR code corsi e stampa</h3>
+          <p id="summary-cta-desc">
+            Alla fine dei moduli puoi stampare il tuo promemoria di 1 pagina A4 con i consigli chiave e il QR code per iscriverti agli atelier gratuiti.
+          </p>
+        </div>
+        <button type="button" id="btn-open-summary" class="btn btn-primary btn-lg">
+          Apri il riassunto e stampa →
+        </button>
+      </div>
+
+      <!-- Guide rapide di consultazione -->
+      <div class="section-heading">
+        <h2>Guide rapide utili in Ticino</h2>
+      </div>
+
+      <div class="extras-grid">
+        <article class="extra-card">
+          <div class="extra-icon" aria-hidden="true">🪪</div>
+          <div class="extra-body">
+            <h3>Permessi di lavoro in Svizzera</h3>
+            <p>Guida semplice ai permessi C, B, L, G e F/S: cosa permettono di fare e come indicarli nel CV.</p>
+          </div>
+          <button type="button" id="btn-open-permits" class="btn btn-secondary">
+            Leggi la guida
+          </button>
+        </article>
+
+        <article class="extra-card">
+          <div class="extra-icon" aria-hidden="true">🏢</div>
+          <div class="extra-body">
+            <h3>Agenzie di collocamento privato</h3>
+            <p>Consigli pratici e accesso all'elenco completo delle agenzie di collocamento in Ticino (PDF).</p>
+          </div>
+          <button type="button" id="btn-open-agenzie" class="btn btn-secondary">
+            Apri consigli ed elenco
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 2: PERCORSO DEL SINGOLO MODULO (INTRO -> QUIZ -> ESITO)
+         ================================================================ -->
+    <section id="view-module" class="view" aria-live="polite">
+      <div class="subview-topbar no-print">
+        <button type="button" id="btn-module-back" class="btn btn-outline">
+          ← Torna ai 4 moduli
+        </button>
+        <div class="step-indicator" id="module-step-label">Introduzione</div>
+      </div>
+
+      <div class="progress-bar-track no-print" aria-hidden="true">
+        <div class="progress-bar-fill" id="module-progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <!-- Contenuto dinamico del modulo (renderizzato da app.js) -->
+      <div id="module-stage" class="module-stage"></div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 3: SCHEDA RIASSUNTIVA, QR CODE E STAMPA A4
+         ================================================================ -->
+    <section id="view-summary" class="view">
+      <div class="subview-topbar no-print">
+        <button type="button" id="btn-summary-back" class="btn btn-outline">
+          ← Torna ai 4 moduli
+        </button>
+        <div class="summary-toolbar">
+          <button type="button" id="btn-copy-summary" class="btn btn-secondary">
+            Copia testo
+          </button>
+          <button type="button" id="btn-print-summary" class="btn btn-primary">
+            Stampa / Salva PDF (1 pagina A4)
+          </button>
+        </div>
+      </div>
+
+      <div id="copy-feedback" class="toast-feedback no-print" role="status" aria-live="polite"></div>
+
+      <!-- Area pulita pronta per la stampa su 1 pagina A4 -->
+      <div id="printable-sheet" class="printable-sheet">
+        <div class="print-header">
+          <img src="../../assets/CM_logo-uff_vuoto.png" alt="Città dei mestieri" class="print-logo">
+          <div>
+            <h2 class="print-title">Promemoria: Cercare lavoro in Ticino</h2>
+            <p class="print-subtitle">Percorso base dell'Area Web – Città dei mestieri della Svizzera italiana</p>
+          </div>
+          <div class="print-date" id="summary-date"></div>
+        </div>
+
+        <!-- Stato dei 4 moduli -->
+        <div class="print-block">
+          <h3>Il tuo percorso</h3>
+          <div id="summary-modules-status" class="summary-status-grid"></div>
+        </div>
+
+        <!-- Regole d'oro personalizzate -->
+        <div class="print-block">
+          <h3>Le regole importanti da ricordare</h3>
+          <div id="summary-takeaways" class="summary-takeaways-list"></div>
+        </div>
+
+        <!-- Prossimi passi + QR code Eventbrite + Sportello -->
+        <div class="print-next-steps">
+          <div class="next-steps-info">
+            <h3>I tuoi prossimi passi</h3>
+            <div id="summary-atelier-box" class="atelier-suggestion"></div>
+            <div id="summary-sportello-box" class="sportello-box"></div>
+          </div>
+
+          <div class="qr-card">
+            <div class="qr-label">Scopri e prenota gli atelier gratuiti</div>
+            <div id="eventbrite-qrcode" class="qr-box" aria-label="QR code corsi e atelier Città dei mestieri"></div>
+            <p class="qr-caption">Inquadra con il telefono oppure visita:</p>
+            <a id="summary-eventbrite-link" href="#" target="_blank" rel="noopener noreferrer" class="qr-url"></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 4: GUIDA PERMESSI DI LAVORO IN SVIZZERA
+         ================================================================ -->
+    <section id="view-permits" class="view">
+      <div class="subview-topbar no-print">
+        <button type="button" class="btn btn-outline btn-back-to-course">
+          ← Torna al corso
+        </button>
+      </div>
+      <div id="permits-content" class="info-sheet"></div>
+      <div class="bottom-nav no-print">
+        <button type="button" class="btn btn-primary btn-back-to-course">
+          ← Torna ai 4 moduli
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 5: AGENZIE DI COLLOCAMENTO PRIVATO (PDF)
+         ================================================================ -->
+    <section id="view-agenzie" class="view">
+      <div class="subview-topbar no-print">
+        <button type="button" class="btn btn-outline btn-back-to-course">
+          ← Torna al corso
+        </button>
+      </div>
+      <div id="agenzie-content" class="info-sheet"></div>
+      <div class="bottom-nav no-print">
+        <button type="button" class="btn btn-primary btn-back-to-course">
+          ← Torna ai 4 moduli
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span>Città dei mestieri della Svizzera italiana – Area Web pubblica</span>
+      <span>I tuoi dati non vengono salvati su questo computer.</span>
+    </div>
+  </footer>
+
+</body>
+</html>
