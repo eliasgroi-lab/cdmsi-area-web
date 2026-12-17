@@ -34,7 +34,8 @@ const CDMSI_DATA = {
       badge: "Strumento guidato",
       type: "link",
       url: "apps/corso_ricerca_impiego/index.html",
-      newTab: true
+      newTab: true,
+      hidden: true // <-- Metti false (o cancella la riga) quando sei pronto a pubblicarla
     },
     {
       id: "pc-help",
