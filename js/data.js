@@ -27,6 +27,16 @@ const CDMSI_DATA = {
       modalTarget: "email-modal"
     },
     {
+      id: "corso_ricerca_impiego",
+      title: "Corso base: cercare lavoro in Ticino (15 min)",
+      desc: "4 brevi moduli interattivi su strategia, CV, lettera e colloquio, più guida ai permessi e agenzie di collocamento.",
+      icon: "📄",
+      badge: "Strumento guidato",
+      type: "link",
+      url: "apps/corso_ricerca_impiego/index.html",
+      newTab: true
+    },
+    {
       id: "pc-help",
       title: "Pronto Soccorso PC",
       desc: "Come scrivere la @, trovare i file scaricati, salvare su chiavetta USB e chiudere in sicurezza.",
