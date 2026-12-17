@@ -28,6 +28,7 @@ function renderTools() {
   container.innerHTML = "";
 
   CDMSI_DATA.tools.forEach((tool) => {
+    if (tool.hidden) return;
     const isLink = tool.type === "link";
     const card = document.createElement(isLink ? "a" : "button");
     card.className = "tool-card";
