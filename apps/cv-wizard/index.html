@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Wizard — Città dei Mestieri della Svizzera italiana</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Libreria docx.js per la generazione client-side del file .docx -->
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+  <!-- Moduli applicativi caricati in ordine (compatibili con locale + GitHub Pages, no CORS) -->
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/export.js" defer></script>
+</head>
+<body>
+
+  <!-- HEADER ISTITUZIONALE CDMSI -->
+  <header class="app-header">
+    <div class="brand-box">
+      <img src="assets/CM_logo-uff_vuoto.png" alt="Logo Città dei Mestieri della Svizzera italiana" class="brand-logo">
+      <div class="brand-titles">
+        <h1>Compilazione Guidata Curriculum Vitae</h1>
+        <p>Città dei Mestieri della Svizzera italiana — Postazione Utente</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-demo" onclick="loadDemoData()" title="Carica un esempio precompilato per vedere come funziona">
+        Carica Esempio
+      </button>
+      <button type="button" class="btn-reset" onclick="resetAll()">
+        Nuovo Utente / Cancella Tutto
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA DI NAVIGAZIONE WIZARD (5 PASSI) -->
+  <nav class="stepper" aria-label="Passi di compilazione">
+    <button type="button" class="step-pill active" onclick="goToStep(1)" id="pill-1">
+      <span class="num">1</span> Dati Personali e Permesso
+    </button>
+    <button type="button" class="step-pill" onclick="goToStep(2)" id="pill-2">
+      <span class="num">2</span> Esperienze Lavorative
+    </button>
+    <button type="button" class="step-pill" onclick="goToStep(3)" id="pill-3">
+      <span class="num">3</span> Formazione
+    </button>
+    <button type="button" class="step-pill" onclick="goToStep(4)" id="pill-4">
+      <span class="num">4</span> Competenze e Lingue (PEL)
+    </button>
+    <button type="button" class="step-pill" onclick="goToStep(5)" id="pill-5">
+      <span class="num">5</span> Tempo Libero e Stampa/Word
+    </button>
+  </nav>
+
+  <!-- AREA DI LAVORO PRINCIPALE -->
+  <main class="workspace">
+
+    <!-- COLONNA SINISTRA: WIZARD DI COMPILAZIONE -->
+    <section class="wizard-panel" aria-label="Modulo di inserimento dati">
+      <div>
+
+        <!-- STEP 1: DATI PERSONALI E PERMESSO -->
+        <div class="step-content active" id="step-1">
+          <h2 class="step-title">Passo 1: Dati Personali e Permesso di Lavoro</h2>
+          <div class="step-helper">
+            Inserisci i tuoi dati di contatto. Mentre scrivi, vedrai il tuo Curriculum formarsi automaticamente nel foglio a destra. I campi lasciati vuoti non compariranno nel CV.
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nome">Nome *</label>
+              <input type="text" id="nome" placeholder="Es. Maria" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="cognome">Cognome *</label>
+              <input type="text" id="cognome" placeholder="Es. Rossi" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group full">
+              <label for="ruolo">Professione / Ruolo ricercato <span class="opt">(appare sotto il nome)</span></label>
+              <input type="text" id="ruolo" placeholder="Es. Addetta alle vendite / Aiuto cuoco / Magazziniere" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="telefono">Telefono / Cellulare *</label>
+              <input type="tel" id="telefono" placeholder="Es. 079 123 45 67" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="email">Indirizzo Email *</label>
+              <input type="email" id="email" placeholder="Es. maria.rossi@esempio.ch" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="indirizzo">Via e Numero civico</label>
+              <input type="text" id="indirizzo" placeholder="Es. Via Stazione 10" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="localita">CAP e Località (Domicilio)</label>
+              <input type="text" id="localita" placeholder="Es. 6500 Bellinzona" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="nazionalita">Nazionalità</label>
+              <input type="text" id="nazionalita" placeholder="Es. Svizzera / Italiana / Portoghese" autocomplete="off" oninput="updateCV()">
+            </div>
+            <div class="form-group">
+              <label for="permesso">Permesso di lavoro / Statuto</label>
+              <select id="permesso" onchange="updateCV()">
+                <!-- Popolato da js/data.js -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="patente">Patente di guida / Mobilità <span class="opt">(opzionale)</span></label>
+              <select id="patente" onchange="updateCV()">
+                <!-- Popolato da js/data.js -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="linkedin">Data di nascita o LinkedIn <span class="opt">(opzionale)</span></label>
+              <input type="text" id="linkedin" placeholder="Es. Nato/a il 12.05.1985" autocomplete="off" oninput="updateCV()">
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: ESPERIENZE LAVORATIVE -->
+        <div class="step-content" id="step-2">
+          <h2 class="step-title">Passo 2: Esperienze Lavorative</h2>
+          <div class="step-helper">
+            Parti dall'esperienza più recente. Descrivi brevemente 3-5 mansioni principali svolte. Puoi aggiungere tutte le esperienze che desideri con il pulsante qui sotto.
+          </div>
+
+          <div id="exp-list"></div>
+          <button type="button" class="btn-add" onclick="addExperience()">+ Aggiungi un'altra esperienza lavorativa</button>
+        </div>
+
+        <!-- STEP 3: FORMAZIONE -->
+        <div class="step-content" id="step-3">
+          <h2 class="step-title">Passo 3: Istruzione e Formazione</h2>
+          <div class="step-helper">
+            Inserisci le scuole frequentate, apprendistati (AFC / CFP), diplomi o corsi di perfezionamento svolti.
+          </div>
+
+          <div id="edu-list"></div>
+          <button type="button" class="btn-add" onclick="addEducation()">+ Aggiungi un'altra formazione o corso</button>
+        </div>
+
+        <!-- STEP 4: COMPETENZE PER SETTORE E LINGUE (PEL) -->
+        <div class="step-content" id="step-4">
+          <h2 class="step-title">Passo 4: Competenze Lavorative e Lingue</h2>
+          <div class="step-helper">
+            <strong>1. Scegli il tuo settore lavorativo</strong> per far apparire i suggerimenti rapidi: clicca sulle competenze che possiedi per aggiungerle al CV.
+          </div>
+
+          <div class="form-group full">
+            <label for="sector-select">Seleziona un settore per vedere le competenze consigliate:</label>
+            <select id="sector-select" onchange="renderSectorChips()">
+              <!-- Popolato da js/data.js -->
+            </select>
+          </div>
+
+          <div id="sector-chips" class="chips-container"></div>
+
+          <div class="form-grid custom-skill-row">
+            <div class="form-group no-margin">
+              <label for="custom-skill">Oppure scrivi una competenza specifica:</label>
+              <input type="text" id="custom-skill" placeholder="Es. Utilizzo gestionale SAP / Saldatura TIG" autocomplete="off">
+            </div>
+            <div class="form-group no-margin">
+              <button type="button" class="btn-nav btn-next btn-full" onclick="addCustomSkill()">+ Aggiungi competenza</button>
+            </div>
+          </div>
+
+          <div class="selected-skills-block">
+            <label>Competenze selezionate nel tuo CV (clicca per rimuovere):</label>
+            <div id="selected-skills" class="chips-container"></div>
+          </div>
+
+          <hr class="section-divider">
+
+          <h3 class="subsection-title">Conoscenze Linguistiche (Portfolio Europeo delle Lingue - PEL)</h3>
+          <p class="subsection-note">
+            Seleziona la lingua, il livello europeo (A1–C2 o Madrelingua) e, se vuoi, una specifica complementare (es. Ottimo, Buono, Scolastico).
+          </p>
+
+          <datalist id="common-langs"><!-- Popolato da js/data.js --></datalist>
+          <div id="lang-list"></div>
+          <button type="button" class="btn-add" onclick="addLanguage()">+ Aggiungi un'altra lingua</button>
+        </div>
+
+        <!-- STEP 5: TEMPO LIBERO E ESPORTAZIONE -->
+        <div class="step-content" id="step-5">
+          <h2 class="step-title">Passo 5: Tempo Libero e Esportazione</h2>
+          <div class="step-helper">
+            Inserisci se desideri i tuoi interessi nel tempo libero, controlla l'anteprima a destra e poi scegli se <strong>stampare subito</strong> o <strong>salvare il file Word (.docx)</strong>. Ricorda che al termine della sessione i dati sul PC vengono cancellati.
+          </div>
+
+          <div class="form-group full">
+            <label>Suggerimenti rapidi Tempo Libero (clicca per aggiungere):</label>
+            <div id="hobby-chips" class="chips-container">
+              <!-- Popolato da js/data.js -->
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="tempo_libero">Tempo libero / Interessi <span class="opt">(opzionale)</span></label>
+            <textarea id="tempo_libero" placeholder="Es. Escursionismo in montagna, cucina tradizionale, volontariato locale" oninput="updateCV()"></textarea>
+          </div>
+
+          <div class="export-box">
+            <button type="button" class="btn-export btn-print" id="btn-print" onclick="printCV()">
+              <span class="btn-export-title">🖨️ STAMPA SUBITO IL CV</span>
+              <span class="sub">Stampa su carta in formato A4 pulito</span>
+            </button>
+            <button type="button" class="btn-export btn-docx" id="btn-docx" onclick="downloadDocx()">
+              <span class="btn-export-title">📄 SCARICA FILE WORD (.docx)</span>
+              <span class="sub">Salva su chiavetta USB o apri in Microsoft Word</span>
+            </button>
+          </div>
+
+          <div id="export-feedback" class="export-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+      </div>
+
+      <!-- NAVIGAZIONE INFERIORE WIZARD -->
+      <div class="wizard-nav">
+        <button type="button" class="btn-nav btn-prev" id="btn-prev" onclick="changeStep(-1)">← Indietro</button>
+        <span id="step-indicator" class="step-indicator">Passo 1 di 5</span>
+        <button type="button" class="btn-nav btn-next" id="btn-next" onclick="changeStep(1)">Avanti →</button>
+      </div>
+    </section>
+
+    <!-- COLONNA DESTRA: ANTEPRIMA FOGLIO A4 IN TEMPO REALE -->
+    <section class="preview-wrapper" aria-label="Anteprima Curriculum Vitae">
+      <div class="preview-toolbar">
+        <span>ANTEPRIMA IN TEMPO REALE (Formato A4)</span>
+        <span class="preview-hint">I campi vuoti vengono nascosti automaticamente</span>
+      </div>
+
+      <div class="cv-sheet" id="cv-preview">
+        <!-- Generato dinamicamente da js/app.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER ISTITUZIONALE E CREDITI -->
+  <footer class="app-footer">
+    Servizio pubblico gratuito — <strong>Città dei Mestieri della Svizzera italiana</strong> &nbsp;|&nbsp; Webapp ideata da <strong>Elia Sgroi</strong>
+  </footer>
+
+</body>
+</html>

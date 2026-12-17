@@ -1,0 +1,818 @@
+/* ==========================================================================
+   CV WIZARD - CDMSI (Città dei Mestieri della Svizzera italiana)
+   Modulo: css/style.css
+   Palette ufficiale CDMSI, layout responsive Kiosk e regole @media print A4
+   ========================================================================== */
+
+:root {
+  /* Core Brand CDMSI */
+  --cdmsi-primary: #CC2929;        /* Rosso primario: pulsanti, header, accenti */
+  --cdmsi-primary-hover: #993D3D;  /* Hover pulsanti e accenti secondari */
+  --cdmsi-accent-dark: #663D3D;    /* Sottotitoli, badge secondari, bordi attivi */
+  --cdmsi-text: #332929;           /* Testo principale (antracite caldo) */
+
+  /* Neutri UI (leggibilità Kiosk) */
+  --cdmsi-bg: #F8F7F7;             /* Sfondo pagina grigio caldo chiarissimo */
+  --cdmsi-surface: #FFFFFF;        /* Sfondo card e moduli */
+  --cdmsi-border: #E5E0E0;         /* Bordi input e divisori */
+  --cdmsi-text-muted: #6B6363;     /* Testi di aiuto e placeholder */
+  --cdmsi-tint-light: #FDF2F2;     /* Sfondo leggero per box informativi/attivi */
+
+  /* Feedback di sistema */
+  --cdmsi-success: #1E7E34;        /* Conferme ("Esportato!", "Pronto per stampa!") */
+  --cdmsi-success-bg: #EAF7EE;
+  --cdmsi-warning: #B45309;        /* Avvisi */
+  --cdmsi-warning-bg: #FEF6E7;
+
+  /* Stile neutro professionale per il foglio CV */
+  --cv-accent: #1E3A5F;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--cdmsi-bg);
+  color: var(--cdmsi-text);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   HEADER ISTITUZIONALE
+   ========================================================================== */
+header.app-header {
+  background: var(--cdmsi-surface);
+  border-bottom: 4px solid var(--cdmsi-primary);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 2px 6px rgba(51, 41, 41, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-logo {
+  height: 68px;
+  width: auto;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(51, 41, 41, 0.14);
+}
+
+.brand-titles h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--cdmsi-text);
+  font-weight: 700;
+}
+
+.brand-titles p {
+  margin: 2px 0 0 0;
+  font-size: 0.9rem;
+  color: var(--cdmsi-text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-reset {
+  background-color: var(--cdmsi-tint-light);
+  color: var(--cdmsi-primary);
+  border: 2px solid var(--cdmsi-primary);
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-reset:hover {
+  background-color: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+.btn-demo {
+  background-color: var(--cdmsi-bg);
+  color: var(--cdmsi-accent-dark);
+  border: 2px solid var(--cdmsi-border);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-demo:hover {
+  border-color: var(--cdmsi-accent-dark);
+  background-color: var(--cdmsi-surface);
+}
+
+/* ==========================================================================
+   BARRA DEI PASSI (WIZARD)
+   ========================================================================== */
+.stepper {
+  display: flex;
+  justify-content: center;
+  background: var(--cdmsi-surface);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cdmsi-border);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background: var(--cdmsi-bg);
+  color: var(--cdmsi-text-muted);
+  transition: all 0.2s;
+}
+
+.step-pill:hover {
+  border-color: var(--cdmsi-border);
+  color: var(--cdmsi-text);
+}
+
+.step-pill .num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cdmsi-border);
+  color: var(--cdmsi-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.step-pill.active {
+  background: var(--cdmsi-tint-light);
+  color: var(--cdmsi-primary);
+  border-color: var(--cdmsi-primary);
+}
+
+.step-pill.active .num {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   LAYOUT PRINCIPALE A 2 COLONNE
+   ========================================================================== */
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1560px;
+  width: 100%;
+  margin: 20px auto;
+  padding: 0 24px;
+  flex: 1;
+}
+
+@media (max-width: 1120px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PANNELLO SINISTRO: FORM GUIDATO
+   ========================================================================== */
+.wizard-panel {
+  background: var(--cdmsi-surface);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 4px 12px rgba(51, 41, 41, 0.05);
+  border: 1px solid var(--cdmsi-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.step-content {
+  display: none;
+}
+
+.step-content.active {
+  display: block;
+}
+
+.step-title {
+  margin-top: 0;
+  font-size: 1.4rem;
+  color: var(--cdmsi-primary);
+  border-bottom: 2px solid var(--cdmsi-tint-light);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.step-helper {
+  background: var(--cdmsi-tint-light);
+  border-left: 4px solid var(--cdmsi-accent-dark);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  color: var(--cdmsi-text);
+  border-radius: 4px;
+  margin-bottom: 20px;
+  line-height: 1.45;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-group.no-margin {
+  margin-bottom: 0;
+}
+
+label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  color: var(--cdmsi-text);
+}
+
+label span.opt {
+  font-weight: 400;
+  color: var(--cdmsi-text-muted);
+  font-size: 0.85rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+  padding: 12px 14px;
+  font-size: 1.02rem;
+  border: 2px solid var(--cdmsi-border);
+  border-radius: 8px;
+  font-family: inherit;
+  color: var(--cdmsi-text);
+  background: var(--cdmsi-bg);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--cdmsi-primary);
+  background: var(--cdmsi-surface);
+}
+
+input:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+/* ==========================================================================
+   CARD DINAMICHE (ESPERIENZE, FORMAZIONE, LINGUE)
+   ========================================================================== */
+.item-card {
+  background: var(--cdmsi-bg);
+  border: 2px solid var(--cdmsi-border);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.item-card.compact {
+  padding: 14px;
+}
+
+.item-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--cdmsi-border);
+}
+
+.item-card-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--cdmsi-accent-dark);
+}
+
+.date-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.date-row select {
+  flex: 1;
+}
+
+.year-input {
+  width: 115px;
+}
+
+.year-input-sm {
+  width: 98px;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 1.2fr auto;
+  align-items: end;
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .lang-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-remove {
+  background: var(--cdmsi-tint-light);
+  color: var(--cdmsi-primary);
+  border: 1px solid var(--cdmsi-primary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-remove:hover {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+.btn-remove.icon-only {
+  padding: 12px 14px;
+}
+
+.btn-add {
+  width: 100%;
+  padding: 14px;
+  background: var(--cdmsi-tint-light);
+  color: var(--cdmsi-primary);
+  border: 2px dashed var(--cdmsi-primary);
+  border-radius: 10px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-add:hover {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   BOTTONI SUGGERIMENTO COMPETENZE & TEMPO LIBERO
+   ========================================================================== */
+.chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 16px 0;
+}
+
+.chip-btn {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--cdmsi-border);
+  background: var(--cdmsi-surface);
+  color: var(--cdmsi-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.chip-btn:hover {
+  border-color: var(--cdmsi-primary);
+}
+
+.chip-btn.selected {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+  border-color: var(--cdmsi-primary);
+}
+
+.chip-btn.selected:hover {
+  background: var(--cdmsi-primary-hover);
+  border-color: var(--cdmsi-primary-hover);
+}
+
+.custom-skill-row {
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.selected-skills-block {
+  margin-bottom: 20px;
+}
+
+.empty-skills-msg {
+  color: var(--cdmsi-text-muted);
+  font-size: 0.9rem;
+}
+
+.section-divider {
+  border: none;
+  border-top: 2px solid var(--cdmsi-border);
+  margin: 24px 0;
+}
+
+.subsection-title {
+  margin: 0 0 6px 0;
+  color: var(--cdmsi-accent-dark);
+  font-size: 1.12rem;
+}
+
+.subsection-note {
+  font-size: 0.92rem;
+  color: var(--cdmsi-text-muted);
+  margin: 0 0 14px 0;
+}
+
+/* ==========================================================================
+   NAVIGAZIONE INFERIORE WIZARD
+   ========================================================================== */
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 2px solid var(--cdmsi-border);
+}
+
+.step-indicator {
+  font-weight: 700;
+  color: var(--cdmsi-text-muted);
+}
+
+.btn-nav {
+  padding: 14px 24px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.15s;
+}
+
+.btn-full {
+  width: 100%;
+  padding: 12px 18px;
+}
+
+.btn-prev {
+  background: var(--cdmsi-border);
+  color: var(--cdmsi-text);
+}
+
+.btn-prev:hover {
+  background: #D5CECE;
+}
+
+.btn-next {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+.btn-next:hover {
+  background: var(--cdmsi-primary-hover);
+}
+
+/* ==========================================================================
+   PULSANTI FINALI DI STAMPA, WORD E FEEDBACK KIOSK
+   ========================================================================== */
+.export-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+@media (max-width: 680px) {
+  .export-box {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-export {
+  padding: 18px 20px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(51, 41, 41, 0.12);
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+.btn-export:active {
+  transform: scale(0.99);
+}
+
+.btn-export span.sub {
+  font-size: 0.85rem;
+  font-weight: 400;
+  opacity: 0.92;
+}
+
+.btn-print {
+  background: var(--cdmsi-success);
+  color: #FFFFFF;
+}
+
+.btn-print:hover {
+  background: #17662A;
+}
+
+.btn-docx {
+  background: var(--cdmsi-primary);
+  color: #FFFFFF;
+}
+
+.btn-docx:hover {
+  background: var(--cdmsi-primary-hover);
+}
+
+.export-feedback {
+  display: none;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.export-feedback.is-success {
+  display: block;
+  background: var(--cdmsi-success-bg);
+  color: var(--cdmsi-success);
+  border: 2px solid var(--cdmsi-success);
+}
+
+.export-feedback.is-warning {
+  display: block;
+  background: var(--cdmsi-warning-bg);
+  color: var(--cdmsi-warning);
+  border: 2px solid var(--cdmsi-warning);
+}
+
+/* ==========================================================================
+   PANNELLO DESTRO: ANTEPRIMA FOGLIO A4 IN TEMPO REALE
+   ========================================================================== */
+.preview-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preview-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 0 4px;
+  gap: 10px;
+}
+
+.preview-toolbar span {
+  font-weight: 700;
+  color: var(--cdmsi-accent-dark);
+  font-size: 0.95rem;
+}
+
+.preview-toolbar .preview-hint {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--cdmsi-text-muted);
+}
+
+.cv-sheet {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 18mm 18mm;
+  box-shadow: 0 8px 24px rgba(51, 41, 41, 0.12);
+  border: 1px solid var(--cdmsi-border);
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  color: #111827;
+  line-height: 1.4;
+}
+
+/* Stili interni del foglio CV (puliti, leggibili e fedeli al modello Word) */
+.cv-header-name {
+  font-size: 26pt;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.cv-header-role {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cv-accent);
+  letter-spacing: 0.8px;
+  margin: 4px 0 10px 0;
+}
+
+.cv-contact-bar {
+  border-top: 2px solid var(--cv-accent);
+  border-bottom: 1px solid #D1D5DB;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  font-size: 9.5pt;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 12px;
+}
+
+.cv-section {
+  margin-bottom: 16px;
+}
+
+.cv-section-title {
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cv-accent);
+  border-bottom: 1.5px solid #E5E7EB;
+  padding-bottom: 3px;
+  margin: 0 0 10px 0;
+  letter-spacing: 0.5px;
+}
+
+.cv-entry {
+  margin-bottom: 11px;
+}
+
+.cv-entry-dates {
+  font-size: 9.5pt;
+  color: #4B5563;
+  font-weight: 600;
+}
+
+.cv-entry-title {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cv-entry-desc {
+  font-size: 10pt;
+  color: #1F2937;
+  margin-top: 3px;
+  white-space: pre-line;
+}
+
+.cv-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 14px;
+  font-size: 10pt;
+}
+
+.cv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 16px;
+  font-size: 10pt;
+}
+
+/* ==========================================================================
+   FOOTER CREDITI
+   ========================================================================== */
+footer.app-footer {
+  background: var(--cdmsi-surface);
+  border-top: 1px solid var(--cdmsi-border);
+  padding: 14px 24px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--cdmsi-text-muted);
+  margin-top: auto;
+}
+
+footer.app-footer strong {
+  color: var(--cdmsi-text);
+}
+
+/* ==========================================================================
+   REGOLE DI STAMPA DIRETTA A4 (NASCONDE LA UI E STAMPA SOLO IL FOGLIO CV)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+  }
+
+  header.app-header,
+  .stepper,
+  .wizard-panel,
+  .preview-toolbar,
+  footer.app-footer {
+    display: none !important;
+  }
+
+  .workspace {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .preview-wrapper {
+    display: block !important;
+  }
+
+  .cv-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+  }
+}
